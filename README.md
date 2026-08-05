@@ -1,36 +1,103 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DevArchive — 팀 개발 지식 아카이브
 
-## Getting Started
+Stack Overflow의 질문·답변 구조를 기반으로, **AI가 흩어진 개발 로그를 재사용 가능한 해결 문서로 정리**해 팀이 같은 오류를 두 번 해결하지 않도록 돕는 개발 협업 게시판입니다.
 
-First, run the development server:
+> 핵심 가치: **"같은 오류를 두 번 해결하지 않는다."**
+
+## 기술 스택
+
+- **Frontend**: Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Lucide React
+- **상태/데이터**: 기본 **파일 기반 Mock 저장소** (Supabase 연결 전까지 동작)
+- **AI**: Mock 분석 서비스 (`lib/services/ai.service.ts`) → 실제 API 교체 가능
+- **배포**: Vercel
+
+## 시작하기
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install          # 의존성 설치
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 시연용 계정
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+로그인 화면에서 아래 계정을 사용할 수 있습니다. (가입도 가능)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 이메일               | 비밀번호 |
+| -------------------- | -------- |
+| `leehyeon@jungle.dev` | `1111`   |
 
-## Learn More
+## 주요 기능
 
-To learn more about Next.js, take a look at the following resources:
+- 회원가입 / 로그인 / 로그아웃 (httpOnly 쿠키 세션)
+- 질문 목록 · 검색 · 정렬 · 상태(해결/미해결/검토) 필터 · 태그 필터 · 페이지네이션
+- 질문 상세 · 답변 작성 · 답변 채택
+- 질문 작성/수정/삭제 (작성자 권한)
+- **AI 해결 기록 정리**: 로그를 붙여넣으면 점수 산출(기록 가치) + 초안 생성 → 사용자가 수정·승인 후 게시
+- 인기 태그 · 최근 해결 문제 · 반복 발생 오류(우측 패널)
+- 반응형 (데스크톱 3단 / 모바일 햄버거 메뉴)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### AI 흐름
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+로그 입력 → AI 분석 → 해결 여부 확인 → 기록 가치 점수 계산 → 처리 기준 판단
+→ 게시글 초안 생성 → 사용자 수정 → 사용자 승인 → 게시
+```
 
-## Deploy on Vercel
+- 미해결 로그는 **해결 사례로 게시되지 않습니다** (`analyze`가 `draft: null` 반환).
+- 점수(100점): 중요 표시 20 · 재사용성 25 · 복잡도 20 · 공통 문제 15 · 검증 10 · 차별성 10
+  - 70점 이상 → 초안 생성 · 50~69점 → 초안 제안 · 50점 미만 → 기록 생략 권장
+  - 최종 점수는 AI가 아닌 **서비스 계층의 고정 함수**가 계산합니다.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 폴더 구조
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+  (board)/                 # 공통 레이아웃(헤더/사이드바) 그룹
+    page.tsx               # 홈
+    questions/page.tsx     # 질문 목록
+    questions/ask/         # 질문 작성
+    questions/[id]/        # 질문 상세 + 수정
+    tags/page.tsx          # 태그
+  login/  signup/          # 인증 페이지
+  api/                     # API Route (auth / questions / answers / ai)
+components/
+  layout/  questions/  answers/  auth/  ai/  common/
+lib/
+  mock/db.ts               # 파일 기반 Mock 저장소 (시드 데이터)
+  repositories/            # 데이터 접근 (Supabase로 교체 지점)
+  services/                # 비즈니스 로직 + AI 서비스
+  types/                   # 공통 타입
+  utils/
+```
+
+## Mock → Supabase 전환 방법
+
+현재는 `lib/repositories/*`가 파일 기반 Mock을 읽습니다. 실제 Supabase로 전환 시:
+
+1. `.env.local`에 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` 입력.
+2. `supabase/schema.sql`을 Supabase SQL Editor에서 실행(테이블 + RLS + 가입 트리거).
+3. `lib/repositories/questions.repository.ts`, `answers.repository.ts`의 함수 본문을 Supabase 쿼리로 교체.
+   - 클라이언트 인증은 `lib/services/session.ts`를 `createServerClient` + 쿠키 기반으로 교체.
+   - `lib/services/auth.service.ts`는 Supabase Auth + 트리거로 대체 가능.
+
+## Mock → 실제 AI API 교체 방법
+
+1. `lib/services/ai.service.ts`의 `generateKnowledgeDraft`가 Mock 로직입니다.
+2. 실제 모델(팀원 `feature/ai-similarity`) 완성 시 `analyzeDevelopmentLog`에서 API를 호출하고,
+   응답을 검증(타입 · 점수 범위 · 필수 필드 · 해결 여부) 후 동일한 타입으로 반환하면 됩니다.
+   UI는 그대로 동작합니다.
+
+## 검증 (QA)
+
+```bash
+npm run lint        # 0 errors
+npm run build       # 성공
+```
+
+검증된 플로우: 로그인 · 로그인 실패(401) · 질문 작성(201) · 목록 반영 · 상세 · 답변 작성 · 삭제 ·
+AI 미해결 게시 차단 · 익명 작성 차단(401) · 404 처리 · 반응형.
+
+## 라이선스
+
+대학생 팀 프로젝트(MVP)이며, Stack Overflow의 시각 디자인이 아니라 **기능·정보 구조만** 참고해
+자체 디자인 시스템으로 구현되었습니다.

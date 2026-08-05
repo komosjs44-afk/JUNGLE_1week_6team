@@ -1,0 +1,94 @@
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { getQuestionSummaryById, removeQuestion } from "@/lib/services/questions.service";
+import { updateQuestion } from "@/lib/repositories/questions.repository";
+import { getServerUser } from "@/lib/services/session";
+import type { QuestionPatch } from "@/lib/repositories/questions.repository";
+import type { QuestionStatus } from "@/lib/types";
+
+export const runtime = "nodejs";
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  const user = await getServerUser();
+  if (!user) {
+    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  }
+
+  const question = getQuestionSummaryById(id);
+  if (!question) {
+    return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
+  }
+  if (question.authorId !== user.id) {
+    return NextResponse.json({ error: "작성자만 수정할 수 있습니다." }, { status: 403 });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "요청 형식이 올바르지 않습니다." }, { status: 400 });
+  }
+
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  if (!title) {
+    return NextResponse.json({ error: "제목을 입력해 주세요." }, { status: 400 });
+  }
+
+  const str = (k: string): string =>
+    typeof body[k] === "string" ? (body[k] as string).trim() : "";
+
+  const tags = Array.isArray(body.tags)
+    ? [...new Set(body.tags.map((t) => String(t).trim()).filter(Boolean))]
+    : question.tags;
+  const status = ["solved", "open", "review"].includes(String(body.status))
+    ? (body.status as QuestionStatus)
+    : question.status;
+
+  const patch: QuestionPatch = {
+    title,
+    summary: str("summary"),
+    problem: str("problem"),
+    environment: str("environment"),
+    errorMessage: str("errorMessage"),
+    cause: str("cause"),
+    attempts: str("attempts"),
+    solution: str("solution"),
+    warning: str("warning"),
+    status,
+    tags,
+    createdByAi: Boolean(body.createdByAi),
+  };
+
+  const updated = updateQuestion(id, patch);
+  revalidatePath(`/questions/${id}`);
+  revalidatePath("/questions");
+  return NextResponse.json({ question: updated });
+}
+
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  const user = await getServerUser();
+  if (!user) {
+    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  }
+
+  const question = getQuestionSummaryById(id);
+  if (!question) {
+    return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
+  }
+  if (question.authorId !== user.id) {
+    return NextResponse.json({ error: "작성자만 삭제할 수 있습니다." }, { status: 403 });
+  }
+
+  removeQuestion(id);
+  revalidatePath("/questions");
+  revalidatePath("/");
+  return NextResponse.json({ ok: true });
+}
