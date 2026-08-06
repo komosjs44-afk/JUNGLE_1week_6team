@@ -6,7 +6,7 @@ import { analyzeDevelopmentLog } from "@/lib/services/ai.service";
 export const runtime = "nodejs";
 
 interface AnalyzeRequestBody {
-  raw?: unknown;
+  log?: unknown;
   important?: unknown;
 }
 
@@ -28,19 +28,19 @@ export async function POST(request: Request) {
     return json({ error: "요청 형식이 올바르지 않습니다." }, 400);
   }
 
-  if (typeof body.raw !== "string") {
+  if (typeof body.log !== "string") {
     return json({ error: "정리할 로그 내용을 입력해 주세요." }, 400);
   }
 
-  const raw = body.raw.trim();
+  const log = body.log.trim();
 
-  if (raw.length < 30) {
+  if (log.length < 30) {
     return json({ error: "개발 로그는 30자 이상 입력해 주세요." }, 422);
   }
 
   try {
     const result = await analyzeDevelopmentLog({
-      raw,
+      log,
       important: body.important === true,
     });
 

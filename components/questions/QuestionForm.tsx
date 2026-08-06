@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, X, LoaderCircle } from "lucide-react";
 import type { QuestionStatus } from "@/lib/types";
-import type { AiDraftResponse } from "@/lib/types/ai";
+import type { AiAnalyzeInput, AiDraftResponse } from "@/lib/types/ai";
 
 interface FormValues {
   title: string;
@@ -94,21 +94,21 @@ function AiLogPanel({
 }: {
   onDraft: (result: AiDraftResponse) => void;
 }) {
-  const [raw, setRaw] = useState("");
+  const [log, setLog] = useState("");
   const [important, setImportant] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [result, setResult] = useState<AiDraftResponse | null>(null);
   const [error, setError] = useState("");
 
   async function analyze() {
-    if (!raw.trim()) return;
+    if (!log.trim()) return;
     setState("loading");
     setError("");
     try {
       const res = await fetch("/api/ai/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ raw, important }),
+        body: JSON.stringify({ log, important } satisfies AiAnalyzeInput),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -143,13 +143,13 @@ function AiLogPanel({
       </div>
 
       <div className="mt-3">
-        <label htmlFor="ai-raw" className="mb-1 block text-sm font-medium text-foreground">
+        <label htmlFor="ai-log" className="mb-1 block text-sm font-medium text-foreground">
           로그 내용
         </label>
         <textarea
-          id="ai-raw"
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
+          id="ai-log"
+          value={log}
+          onChange={(e) => setLog(e.target.value)}
           rows={7}
           placeholder={
             "예시)\nGit 브랜치 병합 충돌이 계속 났습니다.\nmain과 develop에서 같은 파일을 고쳤습니다.\nERROR: CONFLICT (content): Merge conflict in lib/ai/service.ts\n\n결국 git merge를 로컬에서 하고 VSCode로 충돌을 정리했습니다. 재시작하니 잘 됐습니다."
@@ -171,7 +171,7 @@ function AiLogPanel({
         <button
           type="button"
           onClick={analyze}
-          disabled={!raw.trim() || state === "loading"}
+          disabled={!log.trim() || state === "loading"}
           className="focus-ring inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
         >
           {state === "loading" ? (

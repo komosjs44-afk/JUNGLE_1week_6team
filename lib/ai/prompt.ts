@@ -1,5 +1,5 @@
 export function buildDevelopmentLogPrompt(
-  raw: string,
+  log: string,
 ): string {
   return `
 당신은 개발자의 트러블슈팅 로그를 분석하는 기술 문서 편집기입니다.
@@ -51,6 +51,6 @@ export function buildDevelopmentLogPrompt(
 
 분석할 개발 로그:
 
-${raw}
+${log}
 `.trim();
 }

@@ -1,6 +1,7 @@
 import { analyzeDevelopmentLogWithGemini } from "@/lib/ai/gemini.client";
 import type { AiEngineResult } from "@/lib/ai/types";
 import type {
+  AiAnalyzeInput,
   AiDraftResponse,
   DraftDecision,
   KnowledgeDraft,
@@ -8,13 +9,8 @@ import type {
   ScoreReason,
 } from "@/lib/types/ai";
 
-export interface DevelopmentLogInput {
-  raw: string;
-  important: boolean;
-}
-
 function calculateScore(
-  input: DevelopmentLogInput,
+  input: AiAnalyzeInput,
   result: AiEngineResult,
 ): ScoreBreakdown {
   const important = input.important ? 20 : 0;
@@ -42,7 +38,7 @@ function calculateScore(
 }
 
 function buildScoreReasons(
-  input: DevelopmentLogInput,
+  input: AiAnalyzeInput,
   result: AiEngineResult,
 ): ScoreReason[] {
   return [
@@ -108,9 +104,9 @@ function buildDraft(result: AiEngineResult): KnowledgeDraft {
  * 사용자 중요 점수, 총점과 Create/Suggest/Skip 판정은 서버가 계산한다.
  */
 export async function analyzeDevelopmentLog(
-  input: DevelopmentLogInput,
+  input: AiAnalyzeInput,
 ): Promise<AiDraftResponse> {
-  const result = await analyzeDevelopmentLogWithGemini(input.raw);
+  const result = await analyzeDevelopmentLogWithGemini(input.log);
   const score = calculateScore(input, result);
   const decision = decideDraftAction(result.resolved, score.total);
   const tags = [...new Set(result.tags.map((tag) => tag.trim().toLowerCase()))]

@@ -80,7 +80,7 @@ function extractOutputText(
 }
 
 export async function analyzeDevelopmentLogWithGemini(
-  raw: string,
+  log: string,
 ): Promise<AiEngineResult> {
   const apiUrl =
     getRequiredEnvironmentVariable("AI_API_URL");
@@ -88,11 +88,11 @@ export async function analyzeDevelopmentLogWithGemini(
   const apiKey =
     getRequiredEnvironmentVariable("AI_API_KEY");
 
-  const sanitizedRaw =
-    redactSensitiveData(raw);
+  const sanitizedLog =
+    redactSensitiveData(log);
 
   const prompt =
-    buildDevelopmentLogPrompt(sanitizedRaw);
+    buildDevelopmentLogPrompt(sanitizedLog);
 
   let response: Response;
 
