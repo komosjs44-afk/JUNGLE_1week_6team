@@ -3,7 +3,7 @@
 - 테스트 날짜: 2026-08-06
 - 모델: `gemini-3.6-flash`
 - 호출 방식: Gemini Interactions REST API
-- 테스트 API: `POST /api/ai/gemini-test`
+- 테스트 당시 API: `POST /api/ai/gemini-test` (검증 완료 후 제거)
 - 웹 서비스 통합 API: `POST /api/ai/analyze`
 
 ## 판정 기준
@@ -103,3 +103,10 @@
 - 정확한 점수보다 해결 여부와 게시글 생성 판단이 합리적인지 확인한다.
 - 실제 `게시하기` 버튼은 누르지 않았다.
 - 테스트 게시글은 저장하지 않았다.
+
+## 배포 준비 정리
+
+- 개발 중 사용한 `POST /api/ai/gemini-test` 테스트 전용 Route는 검증 완료 후 제거했다.
+- 웹 서비스에서는 `POST /api/ai/analyze`만 사용한다.
+- 테스트 Route 제거 후 lint와 production build를 다시 실행해 확인한다.
+- 최종 통합 시 `POST /api/ai/analyze`에 로그인 검증과 호출 제한을 적용해야 한다.
