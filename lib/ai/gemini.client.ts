@@ -5,6 +5,7 @@ import {
   isAiEngineResult,
 } from "./schema";
 import { buildDevelopmentLogPrompt } from "./prompt";
+import { redactSensitiveData } from "./redact";
 import type { AiEngineResult } from "./types";
 
 const GEMINI_MODEL = "gemini-3.6-flash";
@@ -87,7 +88,11 @@ export async function analyzeDevelopmentLogWithGemini(
   const apiKey =
     getRequiredEnvironmentVariable("AI_API_KEY");
 
-  const prompt = buildDevelopmentLogPrompt(raw);
+  const sanitizedRaw =
+    redactSensitiveData(raw);
+
+  const prompt =
+    buildDevelopmentLogPrompt(sanitizedRaw);
 
   let response: Response;
 
