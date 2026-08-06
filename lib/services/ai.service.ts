@@ -1,84 +1,70 @@
 import { analyzeDevelopmentLogWithGemini } from "@/lib/ai/gemini.client";
 import type { AiEngineResult } from "@/lib/ai/types";
 import type {
-  AiAnalyzeInput,
   AiDraftResponse,
-  DraftDecision,
   KnowledgeDraft,
   ScoreBreakdown,
   ScoreReason,
+  ShareRecommendation,
 } from "@/lib/types/ai";
 
 function calculateScore(
-  input: AiAnalyzeInput,
   result: AiEngineResult,
 ): ScoreBreakdown {
-  const important = input.important ? 20 : 0;
-  const reusability = result.reuseScore;
+  const reusability = result.reusabilityScore;
   const complexity = result.complexityScore;
-  const commonIssue = result.commonIssueScore;
+  const commonality = result.commonalityScore;
   const verification = result.verificationScore;
-  const novelty = result.noveltyScore;
+  const completeness = result.completenessScore;
 
   return {
-    important,
     reusability,
     complexity,
-    commonIssue,
+    commonality,
     verification,
-    novelty,
+    completeness,
     total:
-      important +
       reusability +
       complexity +
-      commonIssue +
+      commonality +
       verification +
-      novelty,
+      completeness,
   };
 }
 
 function buildScoreReasons(
-  input: AiAnalyzeInput,
   result: AiEngineResult,
 ): ScoreReason[] {
   return [
     {
-      key: "important",
-      reason: input.important
-        ? "사용자가 중요한 기록으로 표시했습니다."
-        : "사용자의 중요 표시가 없어 0점 처리했습니다.",
-    },
-    {
       key: "reusability",
-      reason: result.scoreReasons.reuse,
+      reason: result.scoreReasons.reusability,
     },
     {
       key: "complexity",
       reason: result.scoreReasons.complexity,
     },
     {
-      key: "commonIssue",
-      reason: result.scoreReasons.commonIssue,
+      key: "commonality",
+      reason: result.scoreReasons.commonality,
     },
     {
       key: "verification",
       reason: result.scoreReasons.verification,
     },
     {
-      key: "novelty",
-      reason: result.scoreReasons.novelty,
+      key: "completeness",
+      reason: result.scoreReasons.completeness,
     },
   ];
 }
 
-function decideDraftAction(
-  resolved: boolean,
+function getShareRecommendation(
   total: number,
-): DraftDecision {
-  if (!resolved) return "skip";
-  if (total >= 70) return "create";
-  if (total >= 50) return "suggest";
-  return "skip";
+): ShareRecommendation {
+  if (total >= 70) return "share";
+  if (total >= 50) return "improve";
+  return "personal";
 }
 
 function buildDraft(result: AiEngineResult): KnowledgeDraft {
@@ -95,20 +81,20 @@ function buildDraft(result: AiEngineResult): KnowledgeDraft {
     tags: [...new Set(result.tags.map((tag) => tag.trim().toLowerCase()))]
       .filter(Boolean)
       .slice(0, 5),
-    status: "solved",
+    status: result.resolved ? "solved" : "open",
   };
 }
 
 /**
- * Gemini는 해결 여부, 항목별 평가와 게시글 초안을 생성한다.
- * 사용자 중요 점수, 총점과 Create/Suggest/Skip 판정은 서버가 계산한다.
+ * Gemini 결과를 서비스 응답 형식으로 정리한다.
+ * 서버는 총점과 공유 권장 수준만 계산하며 초안은 항상 반환한다.
  */
 export async function analyzeDevelopmentLog(
-  input: AiAnalyzeInput,
+  log: string,
 ): Promise<AiDraftResponse> {
-  const result = await analyzeDevelopmentLogWithGemini(input.log);
-  const score = calculateScore(input, result);
-  const decision = decideDraftAction(result.resolved, score.total);
+  const result = await analyzeDevelopmentLogWithGemini(log);
+  const score = calculateScore(result);
+  const recommendation = getShareRecommendation(score.total);
   const tags = [...new Set(result.tags.map((tag) => tag.trim().toLowerCase()))]
     .filter(Boolean)
     .slice(0, 5);
@@ -117,13 +103,10 @@ export async function analyzeDevelopmentLog(
     analysis: {
       resolved: result.resolved,
       score,
-      reasons: buildScoreReasons(input, result),
-      decision,
+      reasons: buildScoreReasons(result),
+      recommendation,
       tags,
     },
-    draft:
-      result.resolved && decision !== "skip"
-        ? buildDraft(result)
-        : null,
+    draft: buildDraft(result),
   };
 }
