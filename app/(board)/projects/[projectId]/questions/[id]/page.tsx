@@ -68,13 +68,13 @@ function CodeBlock({ text }: { text: string }) {
 export default async function QuestionDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ projectId: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { projectId, id } = await params;
   const viewer = await getServerUser();
   const data = await getQuestionDetailData(id);
 
-  if (!data) notFound();
+  if (!data || data.question.projectId !== projectId) notFound();
 
   const { question, author, answers } = data;
   const isAuthor = viewer?.id === question.authorId;
@@ -119,13 +119,13 @@ export default async function QuestionDetailPage({
 
         <div className="flex flex-wrap items-center gap-1.5">
           {question.tags.map((t) => (
-            <TagLabel key={t} name={t} />
+            <TagLabel key={t} name={t} projectId={projectId} />
           ))}
         </div>
 
         {isAuthor && (
           <div className="border-b border-border pb-4">
-            <QuestionActions questionId={question.id} />
+            <QuestionActions questionId={question.id} projectId={projectId} />
           </div>
         )}
       </header>

@@ -1,5 +1,24 @@
 export type QuestionStatus = "solved" | "open" | "review";
 
+export type ProjectRole = "owner" | "admin" | "member";
+
+export interface Project {
+  id: string;
+  name: string;
+  description?: string | null;
+  inviteCode: string;
+  ownerId: string;
+  createdAt: string;
+}
+
+export interface ProjectMember {
+  id: string;
+  projectId: string;
+  userId: string;
+  role: ProjectRole;
+  createdAt: string;
+}
+
 export interface Profile {
   id: string;
   name: string;
@@ -38,6 +57,7 @@ export interface Question {
   createdByAi: boolean;
   createdAt: string;
   updatedAt: string;
+  projectId?: string;
 }
 
 export interface Answer {
@@ -59,6 +79,7 @@ export interface QuestionFilters {
   tag?: string;
   search?: string;
   page: number;
+  projectId?: string;
 }
 
 export interface QuestionListItem {

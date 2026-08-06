@@ -8,8 +8,10 @@ import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 export default function QuestionActions({
   questionId,
+  projectId,
 }: {
   questionId: string;
+  projectId: string;
 }) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -20,7 +22,7 @@ export default function QuestionActions({
     try {
       const res = await fetch(`/api/questions/${questionId}`, { method: "DELETE" });
       if (res.ok) {
-        router.push("/questions");
+        router.push(`/projects/${projectId}/questions`);
         router.refresh();
       }
     } finally {
@@ -32,7 +34,7 @@ export default function QuestionActions({
   return (
     <div className="flex items-center gap-1.5">
       <Link
-        href={`/questions/${questionId}/edit`}
+        href={`/projects/${projectId}/questions/${questionId}/edit`}
         className="focus-ring inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-secondary transition-colors hover:bg-surface-muted hover:text-foreground"
       >
         <Pencil className="h-4 w-4" strokeWidth={1.75} />

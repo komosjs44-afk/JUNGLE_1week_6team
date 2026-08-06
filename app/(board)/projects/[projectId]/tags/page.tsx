@@ -4,8 +4,13 @@ import { formatRelativeTime } from "@/lib/utils/format";
 
 export const metadata = { title: "태그" };
 
-export default async function TagsPage() {
-  const tags = await getTagsOverview();
+export default async function TagsPage({
+  params,
+}: {
+  params: Promise<{ projectId: string }>;
+}) {
+  const { projectId } = await params;
+  const tags = await getTagsOverview(projectId);
 
   return (
     <div className="space-y-5">
@@ -25,7 +30,7 @@ export default async function TagsPage() {
           {tags.map((tag) => (
             <li key={tag.id}>
               <Link
-                href={`/questions?tag=${encodeURIComponent(tag.name)}`}
+                href={`/projects/${projectId}/questions?tag=${encodeURIComponent(tag.name)}`}
                 className="focus-ring flex h-full flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent/40 hover:bg-surface-soft"
               >
                 <div>

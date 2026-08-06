@@ -7,7 +7,7 @@ export const metadata = { title: "회원가입" };
 
 export default async function SignupPage() {
   const user = await getServerUser();
-  if (user) redirect("/questions");
+  if (user) redirect("/projects");
 
   return (
     <AuthShell>

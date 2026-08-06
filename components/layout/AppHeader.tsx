@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, Search, PenSquare, LogOut } from "lucide-react";
+import { Menu, FolderKanban, LogOut } from "lucide-react";
 import type { User } from "@/lib/types";
 
 export function Logo({ light = false }: { light?: boolean }) {
@@ -16,39 +16,6 @@ export function Logo({ light = false }: { light?: boolean }) {
         DevArchive
       </span>
     </Link>
-  );
-}
-
-function GlobalSearch() {
-  const router = useRouter();
-  const [value, setValue] = useState("");
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const q = value.trim();
-    if (!q) return;
-    router.push(`/questions?q=${encodeURIComponent(q)}`);
-  }
-
-  return (
-    <form
-      onSubmit={submit}
-      role="search"
-      className="flex w-full items-center gap-2 rounded-md border border-border bg-background px-2.5 focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15"
-    >
-      <Search className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.75} />
-      <label htmlFor="global-search" className="sr-only">
-        질문 검색
-      </label>
-      <input
-        id="global-search"
-        type="search"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder="문제, 오류 메시지, 태그로 검색"
-        className="h-9 w-full bg-transparent text-sm text-foreground placeholder:text-faint focus:outline-none"
-      />
-    </form>
   );
 }
 
@@ -116,13 +83,13 @@ function UserMenu({ user }: { user: User | null }) {
               <p className="mt-0.5 truncate text-xs text-muted">{user.email}</p>
             </div>
             <Link
-              href="/questions/ask"
+              href="/projects"
               role="menuitem"
               onClick={() => setOpen(false)}
               className="flex items-center gap-2 px-3.5 py-2.5 text-sm text-body transition-colors hover:bg-surface-muted"
             >
-              <PenSquare className="h-4 w-4 text-muted" strokeWidth={1.75} />
-              질문 작성
+              <FolderKanban className="h-4 w-4 text-muted" strokeWidth={1.75} />
+              내 프로젝트
             </Link>
             <button
               type="button"
@@ -159,15 +126,12 @@ export default function AppHeader({
           <Menu className="h-5 w-5" strokeWidth={1.75} />
         </button>
         <Logo />
-        <div className="mx-auto hidden w-full max-w-md flex-1 px-2 sm:block">
-          <GlobalSearch />
-        </div>
         <Link
-          href="/questions/ask"
+          href="/projects"
           className="focus-ring ml-auto hidden items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong sm:inline-flex"
         >
-          <PenSquare className="h-4 w-4" strokeWidth={1.75} />
-          질문하기
+          <FolderKanban className="h-4 w-4" strokeWidth={1.75} />
+          내 프로젝트
         </Link>
         <UserMenu user={user} />
       </div>

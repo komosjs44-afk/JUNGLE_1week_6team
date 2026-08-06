@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DevArchive — 팀 협업형 화면 와이어프레임</title>
+<style>
+  :root{
+    --line:#b9bdc4; --soft:#eef0f3; --fill:#f7f8fa; --txt:#2b2f36; --muted:#8a919c;
+    --accent:#bc5b40; --accent-soft:#f3e7e2; --green:#3f9d6a; --green-soft:#e3f2e6;
+    --blue:#525ea8; --blue-soft:#eceef7; --amber:#a2731a; --amber-soft:#fdf3e3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Pretendard",system-ui,-apple-system,"Segoe UI",sans-serif;background:#e6e8ec;color:var(--txt);}
+  .head{max-width:1200px;margin:0 auto;padding:32px 24px 8px;}
+  .head h1{font-size:22px;margin:0 0 4px;}
+  .head p{margin:0;color:var(--muted);font-size:13px;}
+  .wrap{max-width:1200px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr;}}
+  .card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .card .label{font-size:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft);font-weight:600;display:flex;justify-content:space-between;color:#555;}
+  .card .label .url{font-weight:400;color:var(--muted);font-family:ui-monospace,monospace;}
+  .screen{padding:14px;}.full{grid-column:1 / -1;}
+  .wf{display:flex;flex-direction:column;gap:10px;}
+  .navbar{border:1px solid var(--line);border-radius:8px;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--fill);}
+  .logo{width:24px;height:24px;border-radius:6px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;}
+  .logo-text{font-weight:700;font-size:13px;}.navlink{height:18px;border-radius:4px;background:var(--soft);width:52px;}.spacer{flex:1;}
+  .btn{height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;padding:0 12px;border:1px solid var(--line);background:#fff;color:#444;}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}.row{display:flex;gap:10px;align-items:center;}
+  .side{border:1px solid var(--line);border-radius:8px;padding:10px;width:170px;background:var(--fill);display:flex;flex-direction:column;gap:8px;}
+  .menu{height:24px;border-radius:4px;background:#fff;border:1px solid var(--line);padding:4px 7px;font-size:10px;color:#6b7280;}
+  .menu.sel{background:var(--accent-soft);border-color:var(--accent);color:#8d422f;}
+  .right{border:1px solid var(--line);border-radius:8px;padding:10px;width:180px;background:var(--fill);display:flex;flex-direction:column;gap:8px;}
+  .sec-title{height:14px;width:70%;background:#fff;border-radius:3px;border:1px solid var(--line);}
+  .chip{height:18px;border-radius:10px;background:#fff;border:1px solid var(--line);flex:1;}.main{flex:1;min-width:0;}
+  .box{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px;position:relative;overflow:hidden;}
+  .box::after{content:"블록";position:absolute;right:6px;bottom:4px;font-size:10px;color:#c4c9d0;}
+  .tbg{background:var(--soft);}.txt{height:5px;border-radius:3px;background:#e0e3e8;}.txt.half{width:55%;}.txt.small{width:32%;}.h1{height:14px;border-radius:3px;background:#d4d7dd;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}.muted{color:var(--muted);}
+  .taglist{display:flex;gap:6px;flex-wrap:wrap;}.tag-chip{font-size:11px;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#666;}
+  .status{font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--line);display:inline-flex;align-items:center;height:18px;}
+  .st-solved{background:var(--green-soft);border-color:#9ccfb0;color:#1d7a44;}.st-open{background:var(--amber-soft);border-color:#edc98c;color:#a2731a;}.st-review{background:var(--blue-soft);border-color:#b9bfe0;color:#525ea8;}
+  .avatar{width:16px;height:16px;border-radius:50%;background:var(--accent-soft);border:1px solid var(--accent);}
+  .project-card{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;}.project-card.active{border-color:var(--accent);background:var(--accent-soft);}
+  .role{font-size:9px;padding:2px 6px;border-radius:999px;background:var(--blue-soft);color:var(--blue);border:1px solid #b9bfe0;}
+</style>
+</head>
+<body>
+<header class="head">
+  <h1>DevArchive — 팀 협업형 화면 와이어프레임</h1>
+  <p>기존 색상·카드 구조 유지 · 프로젝트 방 기반 비공개 게시판 + AI 지식 정리</p>
+</header>
+<div class="wrap">
+  <section class="card full">
+    <div class="label">공통 레이아웃 (AppShell + ProjectSidebar + ActivityPanel)</div>
+    <div class="screen"><div class="wf">
+      <div class="navbar"><div class="logo">D</div><span class="logo-text">DevArchive</span><div class="navlink"></div><div class="navlink"></div><div class="spacer"></div><div class="btn">프로젝트 전환</div><div class="btn primary">새 기록</div></div>
+      <div class="row" style="align-items:flex-start;">
+        <div class="side"><div class="menu sel">프로젝트 게시판</div><div class="menu">해결된 지식</div><div class="menu">팀원 관리</div><div class="sec-title"></div><div class="menu">프로젝트 설정</div></div>
+        <div class="main box"><div class="txt" style="height:22px;width:70%;"></div><div class="txt" style="margin-top:10px;"></div><div class="txt"></div><div class="txt small"></div></div>
+        <div class="right"><div class="sec-title"></div><div class="chip"></div><div class="chip"></div><div class="sec-title" style="margin-top:4px;"></div><div class="txt small"></div><div class="txt small"></div></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="card">
+    <div class="label">로그인 <span class="url">/login</span></div>
+    <div class="screen wf"><div class="row" style="justify-content:center;"><div class="logo">D</div><span class="logo-text">DevArchive</span></div><div class="box" style="height:155px;"><div class="txt" style="width:80%;"></div><div class="txt" style="width:80%;margin-top:16px;"></div><div class="btn primary" style="width:100%;margin-top:18px;">로그인</div></div><div class="row" style="justify-content:center;"><div class="txt small"></div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="label">내 프로젝트 <span class="url">/projects</span></div>
+    <div class="screen wf"><div class="row" style="justify-content:space-between;"><div class="h1" style="width:120px;"></div><div class="row"><div class="btn">초대 코드 참여</div><div class="btn primary">프로젝트 생성</div></div></div><div class="grid2"><div class="project-card active"><div class="row"><div class="avatar"></div><div class="h1" style="width:70%;"></div><span class="role">관리자</span></div><div class="txt" style="margin-top:10px;"></div><div class="txt small" style="margin-top:8px;"></div></div><div class="project-card"><div class="row"><div class="avatar"></div><div class="h1" style="width:60%;"></div><span class="role">팀원</span></div><div class="txt" style="margin-top:10px;"></div><div class="txt small" style="margin-top:8px;"></div></div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="label">프로젝트 생성/참여 <span class="url">/projects/new · /projects/join</span></div>
+    <div class="screen wf"><div class="h1" style="width:45%;"></div><div class="box" style="height:110px;"></div><div class="row"><div class="btn primary">프로젝트 생성</div><div class="btn">취소</div></div><div class="box tbg" style="height:72px;"><div class="muted" style="font-size:10px;">또는 초대 코드 입력</div><div class="row" style="margin-top:10px;"><div style="flex:1;height:26px;border:1px solid var(--line);border-radius:6px;background:#fff;"></div><div class="btn">참여</div></div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="label">프로젝트 게시판 <span class="url">/projects/[roomId]/posts</span></div>
+    <div class="screen wf"><div class="row" style="justify-content:space-between;"><div><div class="h1" style="width:145px;"></div><div class="txt small" style="margin-top:6px;"></div></div><div class="btn primary">새 기록</div></div><div class="row"><div style="flex:1;height:24px;border-radius:5px;border:1px solid var(--line)" class="tbg"></div><div class="btn">최신순 ▾</div><div class="btn">상태</div><div class="btn">태그</div></div><div class="box" style="padding:0;"><div style="padding:10px;border-bottom:1px solid var(--line);"><div class="row"><span class="status st-open">질문 중</span><span class="status st-review">AI 정리</span><div class="txt small"></div></div><div class="h1" style="width:74%;margin-top:8px;"></div><div class="txt" style="margin-top:6px;width:88%;"></div><div class="row" style="justify-content:space-between;margin-top:8px;"><div class="taglist"><span class="tag-chip">supabase</span><span class="tag-chip">auth</span></div><div class="row"><div class="avatar"></div><div class="txt small"></div></div></div></div><div style="padding:10px;"><div class="row"><span class="status st-solved">해결 완료</span><div class="txt small"></div></div><div class="h1" style="width:62%;margin-top:8px;"></div><div class="txt" style="margin-top:6px;width:80%;"></div></div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="label">기록 작성 + AI 구조화 <span class="url">/projects/[roomId]/posts/new</span></div>
+    <div class="screen wf"><div class="h1" style="width:42%;"></div><div class="box" style="height:56px;"></div><div class="row"><div style="flex:2"><div class="box" style="height:130px;"></div></div><div style="flex:1"><div class="box tbg" style="height:130px;"><span class="status st-review">AI 미리보기</span><div class="txt" style="margin-top:12px;"></div><div class="txt"></div><div class="txt small"></div></div></div></div><div class="box" style="height:68px;"></div><div class="row"><div class="btn primary">게시글 등록</div><div class="btn">임시 저장</div><div class="spacer"></div><div class="btn">AI로 제목·원인·해결 정리</div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="label">게시글 상세/협업 <span class="url">/projects/[roomId]/posts/[id]</span></div>
+    <div class="screen wf"><div class="h1" style="width:82%;"></div><div class="row"><span class="status st-open">질문 중</span><span class="status st-review">AI 구조화됨</span><div class="avatar"></div><div class="txt small"></div></div><div class="taglist"><span class="tag-chip">git</span><span class="tag-chip">merge</span></div><div class="box" style="height:64px;"></div><div class="box" style="height:86px;border-left:3px solid var(--green);"><div class="muted" style="font-size:10px;">AI 정리: 문제 원인 · 시도 · 해결 후보</div></div><div class="row" style="justify-content:space-between;"><div class="h1" style="width:34%;"></div><div class="btn">해결 완료 처리</div></div><div class="box" style="height:56px;"></div><div class="box" style="height:70px;border:1px dashed var(--line);"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="label">해결된 팀 지식 <span class="url">/projects/[roomId]/knowledge</span></div>
+    <div class="screen wf"><div class="row" style="justify-content:space-between;"><div class="h1" style="width:130px;"></div><div class="btn">내보내기</div></div><div class="grid2"><div class="box" style="height:100px;border-left:3px solid var(--green);"><span class="status st-solved">검증됨</span><div class="h1" style="width:78%;margin-top:10px;"></div><div class="txt" style="margin-top:8px;"></div></div><div class="box" style="height:100px;border-left:3px solid var(--green);"><span class="status st-solved">검증됨</span><div class="h1" style="width:65%;margin-top:10px;"></div><div class="txt" style="margin-top:8px;"></div></div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="label">팀원 관리 <span class="url">/projects/[roomId]/members</span></div>
+    <div class="screen wf"><div class="row" style="justify-content:space-between;"><div class="h1" style="width:120px;"></div><div class="btn primary">팀원 초대</div></div><div class="box" style="padding:0;"><div class="row" style="padding:10px;border-bottom:1px solid var(--line);"><div class="avatar"></div><div class="h1" style="width:42%;"></div><span class="role">Owner</span><div class="spacer"></div><div class="btn">관리</div></div><div class="row" style="padding:10px;"><div class="avatar"></div><div class="h1" style="width:38%;"></div><span class="role">Member</span><div class="spacer"></div><div class="btn">권한 변경</div></div></div><div class="box tbg" style="height:58px;"><div class="muted" style="font-size:10px;">초대 코드 · 관리자만 확인 및 재발급</div></div></div>
+  </section>
+</div>
+<p class="muted" style="text-align:center;font-size:11px;padding:8px 20px 24px;max-width:1200px;margin:0 auto;">이 페이지는 브라우저 확인용 와이어프레임입니다. 프로젝트 방별 비공개 협업 게시판 구조를 기준으로 수정했습니다.</p>
+</body>
+</html>

@@ -1,14 +1,11 @@
 import AppShell from "@/components/layout/AppShell";
 import AppSidebar from "@/components/layout/AppSidebar";
-import RightPanel from "@/components/layout/RightPanel";
 import { getServerUser } from "@/lib/services/session";
 
 export default async function PageContainer({
   children,
-  showRightPanel = true,
 }: {
   children: React.ReactNode;
-  showRightPanel?: boolean;
 }) {
   const user = await getServerUser();
 
@@ -21,11 +18,6 @@ export default async function PageContainer({
             <AppSidebar />
           </div>
           <main className="min-w-0 flex-1 py-6">{children}</main>
-          {showRightPanel && (
-            <div className="hidden xl:block">
-              <RightPanel />
-            </div>
-          )}
         </div>
       </div>
       <footer className="border-t border-border bg-surface">

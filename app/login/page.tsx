@@ -7,7 +7,7 @@ export const metadata = { title: "로그인" };
 
 export default async function LoginPage() {
   const user = await getServerUser();
-  if (user) redirect("/questions");
+  if (user) redirect("/projects");
 
   return (
     <AuthShell>

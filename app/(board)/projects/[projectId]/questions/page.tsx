@@ -20,10 +20,13 @@ interface SearchParams {
 }
 
 export default async function QuestionsPage({
+  params,
   searchParams,
 }: {
+  params: Promise<{ projectId: string }>;
   searchParams: Promise<SearchParams>;
 }) {
+  const { projectId } = await params;
   const sp = await searchParams;
 
   const q = (sp.q ?? "").trim();
@@ -36,7 +39,14 @@ export default async function QuestionsPage({
   const tag = (sp.tag ?? "").trim() || undefined;
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
 
-  const { items, total } = await getQuestionList({ search: q, sort, status, tag, page });
+  const { items, total } = await getQuestionList({
+    search: q,
+    sort,
+    status,
+    tag,
+    page,
+    projectId,
+  });
 
   function buildHref(p: number) {
     const params = new URLSearchParams();
@@ -46,20 +56,18 @@ export default async function QuestionsPage({
     if (tag) params.set("tag", tag);
     if (p > 1) params.set("page", String(p));
     const qs = params.toString();
-    return qs ? `/questions?${qs}` : "/questions";
+    const base = `/projects/${projectId}/questions`;
+    return qs ? `${base}?${qs}` : base;
   }
 
   return (
     <div className="space-y-5">
-      <QuestionsHeader total={total} />
+      <QuestionsHeader total={total} projectId={projectId} />
 
       <div className="rounded-xl border border-border bg-surface">
         <FiltersBar filters={{ q, sort, status, tag, page }} />
         <Suspense fallback={null}>
-          <QuestionList
-            rows={items}
-            isEmpty={items.length === 0}
-          />
+          <QuestionList rows={items} isEmpty={items.length === 0} projectId={projectId} />
         </Suspense>
       </div>
 

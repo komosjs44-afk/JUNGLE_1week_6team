@@ -28,7 +28,7 @@ export default function LoginForm() {
         setError(data.error ?? "로그인에 실패했습니다.");
         return;
       }
-      router.push("/questions");
+      router.push("/projects");
       router.refresh();
     } catch {
       setError("네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");

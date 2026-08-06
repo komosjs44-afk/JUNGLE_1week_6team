@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const question = await getQuestionSummaryById(questionId);
-  if (!question) {
+  if (!question || !question.projectId) {
     return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
   }
   if (question.authorId !== user.id) {
@@ -39,6 +39,6 @@ export async function POST(request: Request) {
   }
 
   await markAsAccepted(answerId, questionId);
-  revalidatePath(`/questions/${questionId}`);
+  revalidatePath(`/projects/${question.projectId}/questions/${questionId}`);
   return NextResponse.json({ ok: true });
 }

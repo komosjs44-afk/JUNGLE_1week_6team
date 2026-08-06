@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DevArchive — 팀 협업형 시스템 흐름도 · 사용자 흐름도</title>
+<style>
+  :root{--line:#b9bdc4;--soft:#eef0f3;--fill:#f7f8fa;--txt:#2b2f36;--muted:#8a919c;--accent:#bc5b40;--accent-soft:#f3e7e2;--green:#3f9d6a;--green-soft:#e3f2e6;--blue:#525ea8;--blue-soft:#eceef7;--amber:#a2731a;--amber-soft:#fdf3e3;}
+  *{box-sizing:border-box;}body{margin:0;font-family:"Pretendard",system-ui,-apple-system,"Segoe UI",sans-serif;background:#e6e8ec;color:var(--txt);}.head{max-width:1200px;margin:0 auto;padding:32px 24px 8px;}.head h1{font-size:22px;margin:0 0 4px;}.head p{margin:0;color:var(--muted);font-size:13px;}.wrap{max-width:1200px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:20px;}.card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}.card .label{font-size:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft);font-weight:600;display:flex;justify-content:space-between;color:#555;}.card .label .note{font-weight:400;color:var(--muted);}.svgbox{padding:16px;overflow:auto;}svg{display:block;margin:0 auto;max-width:100%;height:auto;}.legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 16px 14px;font-size:11px;color:#555;}.legend span{display:inline-flex;align-items:center;gap:6px;}.sw{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);display:inline-block;}.sw.accent{background:var(--accent)}.sw.accent-soft{background:var(--accent-soft);border-color:var(--accent)}.sw.green{background:var(--green)}.sw.green-soft{background:var(--green-soft);border-color:var(--green)}.sw.blue-soft{background:var(--blue-soft);border-color:var(--blue)}.sw.amber-soft{background:var(--amber-soft);border-color:var(--amber)}.sw.dash{background:#fff;border-style:dashed;}
+</style>
+</head>
+<body>
+<header class="head"><h1>DevArchive — 팀 협업형 시스템 흐름도 · 사용자 흐름도</h1><p>프로젝트 방 기반 비공개 게시판 · 팀원 권한 · AI 지식 구조화 · Supabase/Mock 이중 모드</p></header>
+<div class="wrap">
+<section class="card"><div class="label">시스템 흐름도 (System Flow) <span class="note">인증 → 프로젝트 권한 확인 → 게시글/AI 처리 → 저장</span></div><div class="svgbox">
+<svg viewBox="0 0 1100 980" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, system-ui, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs>
+<style>.lay{fill:#fff;stroke:#b9bdc4;stroke-width:1.2;rx:12}.lay-title{font-size:13px;font-weight:700;fill:#2b2f36}.lay-sub{font-size:10px;fill:#8a919c}.box{fill:#fff;stroke:#b9bdc4;stroke-width:1.2;rx:8}.box.f{fill:#f7f8fa;stroke:#b9bdc4;stroke-dasharray:4 3}.box.a{fill:#bc5b40;stroke:#bc5b40}.box.soft{fill:#f3e7e2;stroke:#bc5b40;stroke-width:1.3}.box.g{fill:#e3f2e6;stroke:#3f9d6a;stroke-width:1.3}.box.b{fill:#eceef7;stroke:#525ea8;stroke-width:1.3}.box.am{fill:#fdf3e3;stroke:#a2731a;stroke-width:1.3}.t{font-size:11px;fill:#2b2f36;font-weight:500}.t.s{font-size:9px;fill:#6b7280}.t.white{fill:#fff}.label-line{font-size:10px;fill:#6b7280}.arrow{stroke:#6b7280;stroke-width:1.4;marker-end:url(#arr);fill:none}</style>
+<rect class="lay" x="30" y="20" width="1040" height="150"/><text x="45" y="42" class="lay-title">① 브라우저 (React Client)</text><text x="45" y="57" class="lay-sub">로그인 · 프로젝트 선택 · 비공개 게시판 · 기록 작성 · 팀원 관리</text>
+<rect class="box" x="45" y="72" width="140" height="46"/><text x="115" y="93" text-anchor="middle" class="t">로그인/회원가입</text><text x="115" y="108" text-anchor="middle" class="t s">/login · /signup</text>
+<rect class="box" x="205" y="72" width="140" height="46"/><text x="275" y="93" text-anchor="middle" class="t">내 프로젝트</text><text x="275" y="108" text-anchor="middle" class="t s">생성 · 초대코드 참여</text>
+<rect class="box" x="365" y="72" width="150" height="46"/><text x="440" y="93" text-anchor="middle" class="t">프로젝트 게시판</text><text x="440" y="108" text-anchor="middle" class="t s">목록 · 검색 · 상태 필터</text>
+<rect class="box" x="535" y="72" width="150" height="46"/><text x="610" y="93" text-anchor="middle" class="t">게시글 상세/댓글</text><text x="610" y="108" text-anchor="middle" class="t s">해결 완료 처리</text>
+<rect class="box am" x="705" y="72" width="150" height="46"/><text x="780" y="93" text-anchor="middle" class="t">AI 구조화 요청</text><text x="780" y="108" text-anchor="middle" class="t s">제목·원인·해결·태그</text>
+<rect class="box" x="875" y="72" width="150" height="46"/><text x="950" y="93" text-anchor="middle" class="t">팀원/권한 관리</text><text x="950" y="108" text-anchor="middle" class="t s">Owner/Admin 전용</text>
+
+<rect class="lay" x="30" y="200" width="1040" height="180"/><text x="45" y="222" class="lay-title">② Next.js 서버 (App Router + API Routes)</text><text x="45" y="237" class="lay-sub">세션 확인 후 모든 프로젝트 요청에서 room membership 검증</text>
+<rect class="box soft" x="45" y="270" width="210" height="44"/><text x="150" y="290" text-anchor="middle" class="t">/api/auth/*</text><text x="150" y="305" text-anchor="middle" class="t s">login · signup · logout · me</text>
+<rect class="box" x="275" y="270" width="210" height="44"/><text x="380" y="290" text-anchor="middle" class="t">/api/projects/*</text><text x="380" y="305" text-anchor="middle" class="t s">create · join · list · update</text>
+<rect class="box" x="505" y="270" width="210" height="44"/><text x="610" y="290" text-anchor="middle" class="t">/api/posts · /api/comments</text><text x="610" y="305" text-anchor="middle" class="t s">CRUD · solved status</text>
+<rect class="box am" x="735" y="270" width="210" height="44"/><text x="840" y="290" text-anchor="middle" class="t">/api/ai/analyze</text><text x="840" y="305" text-anchor="middle" class="t s">초안 구조화 및 태그 추천</text>
+<rect class="box g" x="45" y="330" width="400" height="34"/><text x="245" y="352" text-anchor="middle" class="t">인증: getServerUser() · Supabase Auth 세션</text>
+<rect class="box b" x="465" y="330" width="480" height="34"/><text x="705" y="352" text-anchor="middle" class="t">권한: requireRoomMember() · requireRoomAdmin()</text>
+
+<rect class="lay" x="30" y="410" width="1040" height="150"/><text x="45" y="432" class="lay-title">③ 서비스 계층 (Business Logic)</text><text x="45" y="447" class="lay-sub">입력 검증 · 방 소속 확인 · 역할별 권한 · 게시글/지식 상태 관리</text>
+<rect class="box" x="45" y="470" width="145" height="44"/><text x="117" y="490" text-anchor="middle" class="t">auth.service</text><text x="117" y="505" text-anchor="middle" class="t s">회원/세션</text>
+<rect class="box" x="210" y="470" width="145" height="44"/><text x="282" y="490" text-anchor="middle" class="t">projects.service</text><text x="282" y="505" text-anchor="middle" class="t s">생성/참여/목록</text>
+<rect class="box b" x="375" y="470" width="145" height="44"/><text x="447" y="490" text-anchor="middle" class="t">members.service</text><text x="447" y="505" text-anchor="middle" class="t s">role/초대/삭제</text>
+<rect class="box" x="540" y="470" width="145" height="44"/><text x="612" y="490" text-anchor="middle" class="t">posts.service</text><text x="612" y="505" text-anchor="middle" class="t s">작성/조회/해결</text>
+<rect class="box" x="705" y="470" width="145" height="44"/><text x="777" y="490" text-anchor="middle" class="t">comments.service</text><text x="777" y="505" text-anchor="middle" class="t s">답변/댓글</text>
+<rect class="box am" x="870" y="470" width="145" height="44"/><text x="942" y="490" text-anchor="middle" class="t">ai.service</text><text x="942" y="505" text-anchor="middle" class="t s">구조화/요약/태그</text>
+
+<rect class="lay" x="30" y="590" width="1040" height="120"/><text x="45" y="612" class="lay-title">④ 저장소 계층 (Repository · 이중 모드)</text><text x="45" y="627" class="lay-sub">환경변수 존재 여부에 따라 Supabase 또는 Mock 파일로 자동 분기</text>
+<rect class="box" x="45" y="650" width="180" height="44"/><text x="135" y="670" text-anchor="middle" class="t">projects.repository</text><text x="135" y="685" text-anchor="middle" class="t s">rooms · invite codes</text>
+<rect class="box" x="245" y="650" width="180" height="44"/><text x="335" y="670" text-anchor="middle" class="t">members.repository</text><text x="335" y="685" text-anchor="middle" class="t s">room_members · roles</text>
+<rect class="box" x="445" y="650" width="180" height="44"/><text x="535" y="670" text-anchor="middle" class="t">posts.repository</text><text x="535" y="685" text-anchor="middle" class="t s">room_id 기반 CRUD</text>
+<rect class="box" x="645" y="650" width="180" height="44"/><text x="735" y="670" text-anchor="middle" class="t">comments.repository</text><text x="735" y="685" text-anchor="middle" class="t s">post_id 기반 CRUD</text>
+<rect class="box am" x="845" y="650" width="180" height="44"/><text x="935" y="670" text-anchor="middle" class="t">knowledge.repository</text><text x="935" y="685" text-anchor="middle" class="t s">solved post 축적</text>
+
+<rect class="box g" x="45" y="760" width="470" height="165"/><text x="280" y="785" text-anchor="middle" class="t">⑤-A Supabase (배포/협업 모드)</text><text x="280" y="807" text-anchor="middle" class="t s">Auth · projects · room_members · posts · comments · tags</text><text x="280" y="827" text-anchor="middle" class="t s">RLS: 사용자가 속한 room_id 데이터만 SELECT/INSERT/UPDATE</text><text x="280" y="847" text-anchor="middle" class="t s">Owner/Admin만 팀원 관리 · 설정 변경</text><rect class="box f" x="145" y="870" width="270" height="30"/><text x="280" y="890" text-anchor="middle" class="t s">schema.sql + RLS 정책 적용 필요</text>
+<rect class="box b" x="585" y="760" width="440" height="165"/><text x="805" y="785" text-anchor="middle" class="t">⑤-B Mock 파일 (로컬 개발 모드)</text><text x="805" y="807" text-anchor="middle" class="t s">.data/mock-db.json · 프로젝트/멤버/게시글 시드</text><text x="805" y="827" text-anchor="middle" class="t s">화면/기능 검증용 · 실제 보안 보장 불가</text><text x="805" y="847" text-anchor="middle" class="t s">Supabase 키 등록 시 코드 수정 없이 실제 DB 전환</text><rect class="box f" x="670" y="870" width="270" height="30"/><text x="805" y="890" text-anchor="middle" class="t s">NEXT_PUBLIC_SUPABASE_* 미설정 시 사용</text>
+
+<line class="arrow" x1="282" y1="514" x2="135" y2="650"/><line class="arrow" x1="447" y1="514" x2="335" y2="650"/><line class="arrow" x1="612" y1="514" x2="535" y2="650"/><line class="arrow" x1="777" y1="514" x2="735" y2="650"/><line class="arrow" x1="942" y1="514" x2="935" y2="650"/>
+<line class="arrow" x1="335" y1="694" x2="280" y2="760"/><line class="arrow" x1="735" y1="694" x2="805" y2="760"/>
+</svg></div><div class="legend"><span><span class="sw accent-soft"></span>인증/주요 진입</span><span><span class="sw blue-soft"></span>권한/멤버십</span><span><span class="sw amber-soft"></span>AI 처리</span><span><span class="sw green"></span>실제 협업 저장소</span><span><span class="sw dash"></span>환경설정 필요</span></div></section>
+
+<section class="card"><div class="label">사용자 흐름도 (User Flow) <span class="note">로그인 → 프로젝트 선택/참여 → 게시판 협업 → 해결 지식 축적</span></div><div class="svgbox">
+<svg viewBox="0 0 1100 930" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, system-ui, sans-serif">
+<defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs>
+<style>.step{fill:#fff;stroke:#b9bdc4;stroke-width:1.3;rx:9}.step.hl{fill:#f3e7e2;stroke:#bc5b40;stroke-width:1.6}.step.g{fill:#e3f2e6;stroke:#3f9d6a}.step.b{fill:#eceef7;stroke:#525ea8}.step.am{fill:#fdf3e3;stroke:#a2731a}.diamond{fill:#fff;stroke:#8a919c;stroke-width:1.3}.diamond.hl{fill:#f3e7e2;stroke:#bc5b40;stroke-width:1.6}.t2{font-size:12px;fill:#2b2f36;font-weight:600}.t2.s{font-size:10px;fill:#6b7280}.t2.white{fill:#fff}.a2{stroke:#6b7280;stroke-width:1.4;marker-end:url(#arr2);fill:none}.lbl{font-size:9px;fill:#6b7280}</style>
+<rect class="step" x="470" y="20" width="160" height="52" rx="26"/><text x="550" y="49" text-anchor="middle" class="t2">사용자 방문</text><line class="a2" x1="550" y1="72" x2="550" y2="105"/>
+<polygon class="diamond" points="550,110 615,148 550,186 485,148"/><text x="550" y="152" text-anchor="middle" class="t2 s">로그인 상태?</text>
+<line class="a2" x1="485" y1="148" x2="365" y2="148"/><text x="420" y="138" class="lbl">아니오</text><rect class="step hl" x="170" y="123" width="180" height="50"/><text x="260" y="145" text-anchor="middle" class="t2">로그인/회원가입</text><text x="260" y="162" text-anchor="middle" class="t2 s">Supabase Auth</text><line class="a2" x1="260" y1="173" x2="260" y2="220"/>
+<line class="a2" x1="615" y1="148" x2="735" y2="148"/><text x="675" y="138" class="lbl">예</text><rect class="step g" x="750" y="123" width="180" height="50"/><text x="840" y="145" text-anchor="middle" class="t2">세션 유지</text><text x="840" y="162" text-anchor="middle" class="t2 s">내 프로젝트로 이동</text><line class="a2" x1="840" y1="173" x2="840" y2="220"/>
+<rect class="step" x="390" y="220" width="320" height="54"/><text x="550" y="242" text-anchor="middle" class="t2">내 프로젝트 목록</text><text x="550" y="260" text-anchor="middle" class="t2 s">소속 방 · 역할(Owner/Admin/Member) 표시</text><line class="a2" x1="260" y1="220" x2="390" y2="247"/><line class="a2" x1="840" y1="220" x2="710" y2="247"/>
+<line class="a2" x1="470" y1="274" x2="320" y2="330"/><line class="a2" x1="550" y1="274" x2="550" y2="330"/><line class="a2" x1="630" y1="274" x2="780" y2="330"/>
+<rect class="step am" x="170" y="330" width="220" height="50"/><text x="280" y="352" text-anchor="middle" class="t2">프로젝트 생성</text><text x="280" y="369" text-anchor="middle" class="t2 s">생성자는 Owner</text>
+<rect class="step b" x="440" y="330" width="220" height="50"/><text x="550" y="352" text-anchor="middle" class="t2">초대 코드로 참여</text><text x="550" y="369" text-anchor="middle" class="t2 s">room_members 등록</text>
+<rect class="step" x="710" y="330" width="220" height="50"/><text x="820" y="352" text-anchor="middle" class="t2">기존 프로젝트 선택</text><text x="820" y="369" text-anchor="middle" class="t2 s">멤버십 확인</text>
+<line class="a2" x1="280" y1="380" x2="470" y2="430"/><line class="a2" x1="550" y1="380" x2="550" y2="430"/><line class="a2" x1="820" y1="380" x2="630" y2="430"/>
+<rect class="step" x="390" y="430" width="320" height="56"/><text x="550" y="452" text-anchor="middle" class="t2">프로젝트 비공개 게시판</text><text x="550" y="470" text-anchor="middle" class="t2 s">검색 · 상태 · 태그 · 팀원만 접근</text>
+<line class="a2" x1="470" y1="486" x2="300" y2="545"/><line class="a2" x1="550" y1="486" x2="550" y2="545"/><line class="a2" x1="630" y1="486" x2="800" y2="545"/>
+<rect class="step" x="170" y="545" width="230" height="52"/><text x="285" y="567" text-anchor="middle" class="t2">기존 게시글 조회</text><text x="285" y="584" text-anchor="middle" class="t2 s">문제·시도·댓글 확인</text>
+<rect class="step am" x="435" y="545" width="230" height="52"/><text x="550" y="567" text-anchor="middle" class="t2">새 기록 작성</text><text x="550" y="584" text-anchor="middle" class="t2 s">문제/해결 과정 입력</text>
+<rect class="step b" x="700" y="545" width="230" height="52"/><text x="815" y="567" text-anchor="middle" class="t2">팀원 관리</text><text x="815" y="584" text-anchor="middle" class="t2 s">Owner/Admin만 가능</text>
+<line class="a2" x1="285" y1="597" x2="390" y2="655"/><line class="a2" x1="550" y1="597" x2="550" y2="655"/><line class="a2" x1="815" y1="597" x2="710" y2="655"/>
+<rect class="step am" x="370" y="655" width="360" height="56"/><text x="550" y="677" text-anchor="middle" class="t2">AI 구조화 선택</text><text x="550" y="695" text-anchor="middle" class="t2 s">제목 · 원인 · 시도 · 해결 후보 · 태그 생성</text><line class="a2" x1="550" y1="711" x2="550" y2="755"/>
+<rect class="step" x="390" y="755" width="320" height="52"/><text x="550" y="777" text-anchor="middle" class="t2">게시글 등록 / 댓글 협업</text><text x="550" y="794" text-anchor="middle" class="t2 s">팀원이 답변·수정 의견 추가</text><line class="a2" x1="550" y1="807" x2="550" y2="835"/>
+<polygon class="diamond hl" points="550,835 620,870 550,905 480,870"/><text x="550" y="874" text-anchor="middle" class="t2 s">문제 해결?</text>
+<line class="a2" x1="480" y1="870" x2="360" y2="870"/><text x="420" y="860" class="lbl">아니오</text><rect class="step" x="145" y="845" width="200" height="50"/><text x="245" y="867" text-anchor="middle" class="t2">계속 협업</text><text x="245" y="884" text-anchor="middle" class="t2 s">추가 댓글/시도 기록</text>
+<line class="a2" x1="620" y1="870" x2="740" y2="870"/><text x="680" y="860" class="lbl">예</text><rect class="step g" x="755" y="845" width="220" height="50"/><text x="865" y="867" text-anchor="middle" class="t2 white">해결 완료 · 팀 지식 축적</text><text x="865" y="884" text-anchor="middle" class="t2 white">검증된 해결 기록으로 저장</text>
+</svg></div><div class="legend"><span><span class="sw"></span>일반 화면</span><span><span class="sw accent-soft"></span>인증/판단</span><span><span class="sw amber-soft"></span>작성/AI 흐름</span><span><span class="sw blue-soft"></span>권한/프로젝트 참여</span><span><span class="sw green"></span>완료/지식 축적</span></div></section>
+</div>
+<p style="text-align:center;font-size:11px;color:#8a919c;padding:8px 20px 24px;max-width:1200px;margin:0 auto;">DevArchive — 현재 기획 기준 수정본 · 기존 문서의 디자인 시스템과 SVG 표현 방식을 유지했습니다.</p>
+</body>
+</html>

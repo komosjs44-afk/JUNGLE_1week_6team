@@ -4,7 +4,12 @@ import { getServerUser } from "@/lib/services/session";
 
 export const metadata = { title: "질문 작성" };
 
-export default async function AskPage() {
+export default async function AskPage({
+  params,
+}: {
+  params: Promise<{ projectId: string }>;
+}) {
+  const { projectId } = await params;
   const user = await getServerUser();
   if (!user) redirect("/login");
 
@@ -16,7 +21,7 @@ export default async function AskPage() {
           직접 작성하거나, AI가 해결 기록을 구조화한 초안을 활용할 수 있습니다.
         </p>
       </header>
-      <QuestionForm mode="create" />
+      <QuestionForm mode="create" projectId={projectId} />
     </div>
   );
 }

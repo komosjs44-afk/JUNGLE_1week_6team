@@ -264,10 +264,12 @@ export default function QuestionForm({
   mode,
   initial,
   questionId,
+  projectId,
 }: {
   mode: "create" | "edit";
   initial?: Partial<FormValues>;
   questionId?: string;
+  projectId: string;
 }) {
   const router = useRouter();
   const [values, setValues] = useState<FormValues>({ ...INITIAL, ...initial });
@@ -352,17 +354,17 @@ export default function QuestionForm({
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "수정에 실패했습니다.");
-        router.push(`/questions/${questionId}`);
+        router.push(`/projects/${projectId}/questions/${questionId}`);
         router.refresh();
       } else {
         const res = await fetch("/api/questions", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...payload, projectId }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "등록에 실패했습니다.");
-        router.push(`/questions/${data.question.id}`);
+        router.push(`/projects/${projectId}/questions/${data.question.id}`);
         router.refresh();
       }
     } catch (err) {

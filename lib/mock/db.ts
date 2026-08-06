@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Answer, Profile, Question, Tag, User } from "@/lib/types";
+import type { Answer, Profile, Project, ProjectMember, Question, Tag, User } from "@/lib/types";
 
 /**
  * 로컬 파일 기반 Mock 저장소
@@ -288,6 +288,29 @@ export const seedQuestions: Question[] = [
   },
 ];
 
+export const seedProjects: Project[] = [
+  {
+    id: "project-1",
+    name: "샘플 프로젝트",
+    description: "Mock 모드 기본 프로젝트",
+    inviteCode: "SEED0001",
+    ownerId: "u1",
+    createdAt: daysAgo(120),
+  },
+];
+
+export const seedProjectMembers: ProjectMember[] = seedProfiles.map((p) => ({
+  id: `member-${p.id}`,
+  projectId: "project-1",
+  userId: p.id,
+  role: p.id === "u1" ? "owner" : "member",
+  createdAt: p.createdAt,
+}));
+
+seedQuestions.forEach((q) => {
+  q.projectId = "project-1";
+});
+
 export const seedAnswers: Answer[] = [
   {
     id: "a1",
@@ -353,7 +376,9 @@ interface DbState {
   questions: Question[];
   answers: Answer[];
   accounts: StoredAccount[];
-  counters: { q: number; a: number; profile: number };
+  projects: Project[];
+  projectMembers: ProjectMember[];
+  counters: { q: number; a: number; profile: number; project: number; member: number };
 }
 
 function envDbDir(): string {
@@ -372,7 +397,9 @@ const db: DbState = {
     email: u.email,
     password: "1111",
   })),
-  counters: { q: 10, a: 5, profile: 6 },
+  projects: [...seedProjects],
+  projectMembers: [...seedProjectMembers],
+  counters: { q: 10, a: 5, profile: 6, project: 1, member: seedProjectMembers.length },
 };
 
 let initialized = false;
@@ -384,6 +411,8 @@ function snapshot(): DbState {
     questions: db.questions,
     answers: db.answers,
     accounts: db.accounts,
+    projects: db.projects,
+    projectMembers: db.projectMembers,
     counters: { ...db.counters },
   };
 }
@@ -407,8 +436,10 @@ export function hydrateDb(): void {
         if (Array.isArray(parsed.questions)) db.questions = parsed.questions;
         if (Array.isArray(parsed.answers)) db.answers = parsed.answers;
         if (Array.isArray(parsed.accounts)) db.accounts = parsed.accounts;
+        if (Array.isArray(parsed.projects)) db.projects = parsed.projects;
+        if (Array.isArray(parsed.projectMembers)) db.projectMembers = parsed.projectMembers;
         if (parsed.counters && typeof parsed.counters.q === "number") {
-          db.counters = parsed.counters;
+          db.counters = { ...db.counters, ...parsed.counters };
         }
         return;
       } catch {
@@ -429,7 +460,9 @@ export function resetDb(): void {
     email: u.email,
     password: "1111",
   }));
-  db.counters = { q: 10, a: 5, profile: 6 };
+  db.projects = [...seedProjects];
+  db.projectMembers = [...seedProjectMembers];
+  db.counters = { q: 10, a: 5, profile: 6, project: 1, member: seedProjectMembers.length };
   persistDb();
 }
 
@@ -442,8 +475,10 @@ export function syncRead(): void {
       if (Array.isArray(parsed.questions)) db.questions = parsed.questions;
       if (Array.isArray(parsed.answers)) db.answers = parsed.answers;
       if (Array.isArray(parsed.accounts)) db.accounts = parsed.accounts;
+      if (Array.isArray(parsed.projects)) db.projects = parsed.projects;
+      if (Array.isArray(parsed.projectMembers)) db.projectMembers = parsed.projectMembers;
       if (parsed.counters && typeof parsed.counters.q === "number") {
-        db.counters = parsed.counters;
+        db.counters = { ...db.counters, ...parsed.counters };
       }
     } catch {
       // 파싱 실패 시 현재 상태 유지
@@ -486,6 +521,16 @@ export function nextProfileId(): string {
   db.counters.profile += 1;
   persistDb();
   return `u${db.counters.profile}`;
+}
+
+export function nextProjectId(): string {
+  db.counters.project += 1;
+  return `project-${db.counters.project}`;
+}
+
+export function nextMemberId(): string {
+  db.counters.member += 1;
+  return `member-${db.counters.member}`;
 }
 
 export function seedUsers(): User[] {

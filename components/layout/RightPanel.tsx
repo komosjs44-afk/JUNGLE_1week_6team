@@ -5,7 +5,8 @@ import {
   getSolvedRecent,
   getAllQuestionsRaw,
 } from "@/lib/repositories/questions.repository";
-import { TagLabel } from "@/components/questions/TagLabel";import { formatRelativeTime } from "@/lib/utils/format";
+import { TagLabel } from "@/components/questions/TagLabel";
+import { formatRelativeTime } from "@/lib/utils/format";
 
 function SectionTitle({
   icon: Icon,
@@ -22,8 +23,11 @@ function SectionTitle({
   );
 }
 
-async function getRepeatErrorTags(limit: number): Promise<{ name: string; count: number }[]> {
-  const all = await getAllQuestionsRaw();
+async function getRepeatErrorTags(
+  limit: number,
+  projectId: string,
+): Promise<{ name: string; count: number }[]> {
+  const all = await getAllQuestionsRaw(projectId);
   const solved = all.filter((q) => q.status === "solved");
   const map = new Map<string, number>();
   for (const q of solved) {
@@ -35,11 +39,11 @@ async function getRepeatErrorTags(limit: number): Promise<{ name: string; count:
     .slice(0, limit);
 }
 
-export default async function RightPanel() {
+export default async function RightPanel({ projectId }: { projectId: string }) {
   const [popular, recent, repeatErrors] = await Promise.all([
-    getPopularTags(8),
-    getSolvedRecent(5),
-    getRepeatErrorTags(4),
+    getPopularTags(8, projectId),
+    getSolvedRecent(5, projectId),
+    getRepeatErrorTags(4, projectId),
   ]);
 
   return (
@@ -50,7 +54,7 @@ export default async function RightPanel() {
           {popular.map((t) => (
             <li key={t.name}>
               <div>
-                <TagLabel name={t.name} count={t.count} />
+                <TagLabel name={t.name} count={t.count} projectId={projectId} />
               </div>
             </li>
           ))}
@@ -63,7 +67,7 @@ export default async function RightPanel() {
           {recent.map((q) => (
             <li key={q.id}>
               <Link
-                href={`/questions/${q.id}`}
+                href={`/projects/${projectId}/questions/${q.id}`}
                 className="focus-ring block leading-snug text-[13px] text-body transition-colors hover:text-accent"
               >
                 <span className="line-clamp-2">{q.title}</span>
@@ -84,7 +88,7 @@ export default async function RightPanel() {
         <ul className="mt-3 space-y-2">
           {repeatErrors.map((t) => (
             <li key={t.name}>
-              <TagLabel name={t.name} count={t.count} />
+              <TagLabel name={t.name} count={t.count} projectId={projectId} />
             </li>
           ))}
         </ul>

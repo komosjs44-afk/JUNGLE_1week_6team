@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getQuestionSummaryById, removeQuestion } from "@/lib/services/questions.service";
 import { updateQuestion } from "@/lib/repositories/questions.repository";
 import { getServerUser } from "@/lib/services/session";
+import { requireRoomAdmin, requireRoomMember } from "@/lib/services/authorization";
 import type { QuestionPatch } from "@/lib/repositories/questions.repository";
 import type { QuestionStatus } from "@/lib/types";
 
@@ -19,11 +20,21 @@ export async function PATCH(
   }
 
   const question = await getQuestionSummaryById(id);
-  if (!question) {
+  if (!question || !question.projectId) {
     return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
   }
+  try {
+    await requireRoomMember(user.id, question.projectId);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "권한이 없습니다.";
+    return NextResponse.json({ error: message }, { status: 403 });
+  }
   if (question.authorId !== user.id) {
-    return NextResponse.json({ error: "작성자만 수정할 수 있습니다." }, { status: 403 });
+    try {
+      await requireRoomAdmin(user.id, question.projectId);
+    } catch {
+      return NextResponse.json({ error: "작성자 또는 관리자만 수정할 수 있습니다." }, { status: 403 });
+    }
   }
 
   let body: Record<string, unknown>;
@@ -64,8 +75,8 @@ export async function PATCH(
   };
 
   const updated = await updateQuestion(id, patch);
-  revalidatePath(`/questions/${id}`);
-  revalidatePath("/questions");
+  revalidatePath(`/projects/${question.projectId}/questions/${id}`);
+  revalidatePath(`/projects/${question.projectId}/questions`);
   return NextResponse.json({ question: updated });
 }
 
@@ -80,15 +91,18 @@ export async function DELETE(
   }
 
   const question = await getQuestionSummaryById(id);
-  if (!question) {
+  if (!question || !question.projectId) {
     return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
   }
   if (question.authorId !== user.id) {
-    return NextResponse.json({ error: "작성자만 삭제할 수 있습니다." }, { status: 403 });
+    try {
+      await requireRoomAdmin(user.id, question.projectId);
+    } catch {
+      return NextResponse.json({ error: "작성자 또는 관리자만 삭제할 수 있습니다." }, { status: 403 });
+    }
   }
 
   await removeQuestion(id);
-  revalidatePath("/questions");
-  revalidatePath("/");
+  revalidatePath(`/projects/${question.projectId}/questions`);
   return NextResponse.json({ ok: true });
 }

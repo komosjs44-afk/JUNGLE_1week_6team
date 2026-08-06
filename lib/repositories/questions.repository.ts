@@ -23,6 +23,7 @@ interface QuestionRow {
   created_by_ai: boolean;
   created_at: string;
   updated_at: string;
+  project_id: string | null;
 }
 
 function rowToQuestion(row: QuestionRow): Question {
@@ -45,6 +46,7 @@ function rowToQuestion(row: QuestionRow): Question {
     createdByAi: row.created_by_ai,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    projectId: row.project_id ?? undefined,
   };
 }
 
@@ -64,8 +66,8 @@ function matchesSearch(q: Question, term: string): boolean {
   return haystack.includes(t);
 }
 
-/** 이중 모드 공통: 질문 전체 + 답변 수를 조회한다. */
-async function loadQuestions(): Promise<{
+/** 이중 모드 공통: 프로젝트 소속 질문 전체 + 답변 수를 조회한다. */
+async function loadQuestions(projectId: string): Promise<{
   questions: Question[];
   answerCounts: Map<string, number>;
 }> {
@@ -74,6 +76,7 @@ async function loadQuestions(): Promise<{
     const { data, error } = await supabase
       .from("questions")
       .select("*")
+      .eq("project_id", projectId)
       .order("created_at", { ascending: false });
     if (error) throw new Error("질문 목록을 불러오지 못했습니다.");
 
@@ -93,14 +96,18 @@ async function loadQuestions(): Promise<{
   for (const a of mockDb.answers) {
     counts.set(a.questionId, (counts.get(a.questionId) ?? 0) + 1);
   }
-  return { questions: [...mockDb.questions], answerCounts: counts };
+  return {
+    questions: mockDb.questions.filter((q) => q.projectId === projectId),
+    answerCounts: counts,
+  };
 }
 
 export async function listQuestions(filters: QuestionFilters): Promise<{
   items: QuestionListItem[];
   total: number;
 }> {
-  const { questions, answerCounts } = await loadQuestions();
+  if (!filters.projectId) throw new Error("프로젝트 정보가 없습니다.");
+  const { questions, answerCounts } = await loadQuestions(filters.projectId);
 
   let rows = questions.filter((q) => {
     if (filters.status !== "all" && q.status !== filters.status) return false;
@@ -180,6 +187,7 @@ export async function incrementView(id: string): Promise<void> {
 
 export interface NewQuestionInput {
   authorId: string;
+  projectId: string;
   title: string;
   summary: string;
   problem: string;
@@ -202,6 +210,7 @@ export async function createQuestion(input: NewQuestionInput): Promise<Question>
       .from("questions")
       .insert({
         author_id: input.authorId,
+        project_id: input.projectId,
         title: input.title,
         summary: input.summary,
         problem: input.problem,
@@ -230,6 +239,7 @@ export async function createQuestion(input: NewQuestionInput): Promise<Question>
   const question: Question = {
     id: nextId(),
     authorId: input.authorId,
+    projectId: input.projectId,
     title: input.title,
     summary: input.summary,
     problem: input.problem,
@@ -303,40 +313,43 @@ export async function updateQuestion(id: string, patch: QuestionPatch): Promise<
   return q;
 }
 
-export async function getAllQuestionsRaw(): Promise<Question[]> {
+export async function getAllQuestionsRaw(projectId: string): Promise<Question[]> {
   if (isSupabaseConfigured) {
     const supabase = await createClient();
-    const { data } = await supabase.from("questions").select("*");
+    const { data } = await supabase.from("questions").select("*").eq("project_id", projectId);
     return (data ?? []).map((r) => rowToQuestion(r as unknown as QuestionRow));
   }
   syncRead();
-  return [...mockDb.questions];
+  return mockDb.questions.filter((q) => q.projectId === projectId);
 }
 
-export async function getRecentQuestions(limit: number): Promise<QuestionListItem[]> {
-  const { items } = await listQuestions({ sort: "newest", status: "all", page: 1 });
+export async function getRecentQuestions(limit: number, projectId: string): Promise<QuestionListItem[]> {
+  const { items } = await listQuestions({ sort: "newest", status: "all", page: 1, projectId });
   return items.slice(0, limit);
 }
 
-export async function getSolvedRecent(limit: number): Promise<QuestionListItem[]> {
-  const { items } = await listQuestions({ sort: "newest", status: "solved", page: 1 });
+export async function getSolvedRecent(limit: number, projectId: string): Promise<QuestionListItem[]> {
+  const { items } = await listQuestions({ sort: "newest", status: "solved", page: 1, projectId });
   return items.slice(0, limit);
 }
 
-export async function getPopularTags(limit: number): Promise<{ name: string; count: number }[]> {
-  const objects = await getTagObjects();
+export async function getPopularTags(
+  limit: number,
+  projectId: string,
+): Promise<{ name: string; count: number }[]> {
+  const objects = await getTagObjects(projectId);
   return objects.slice(0, limit);
 }
 
-async function getTagObjects(): Promise<{ name: string; count: number }[]> {
-  const map = await getTagsByCount();
+async function getTagObjects(projectId: string): Promise<{ name: string; count: number }[]> {
+  const map = await getTagsByCount(projectId);
   return Array.from(map.entries()).map(([name, count]) => ({ name, count }));
 }
 
-export async function getTagsByCount(): Promise<Map<string, number>> {
+export async function getTagsByCount(projectId: string): Promise<Map<string, number>> {
   if (isSupabaseConfigured) {
     const supabase = await createClient();
-    const { data } = await supabase.from("questions").select("tags");
+    const { data } = await supabase.from("questions").select("tags").eq("project_id", projectId);
     const map = new Map<string, number>();
     for (const row of data ?? []) {
       for (const t of (row.tags ?? []) as string[]) {
@@ -346,8 +359,10 @@ export async function getTagsByCount(): Promise<Map<string, number>> {
     return map;
   }
   syncRead();
-  return mockDb.questions.reduce<Map<string, number>>((map, q) => {
-    for (const t of q.tags) map.set(t, (map.get(t) ?? 0) + 1);
-    return map;
-  }, new Map());
+  return mockDb.questions
+    .filter((q) => q.projectId === projectId)
+    .reduce<Map<string, number>>((map, q) => {
+      for (const t of q.tags) map.set(t, (map.get(t) ?? 0) + 1);
+      return map;
+    }, new Map());
 }

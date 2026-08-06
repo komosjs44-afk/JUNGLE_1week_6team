@@ -5,7 +5,13 @@ import StatusBadge from "@/components/common/StatusBadge";
 import { TagLabel } from "@/components/questions/TagLabel";
 import { formatRelativeTime } from "@/lib/utils/format";
 
-export default function QuestionListItem({ row }: { row: QuestionListRow }) {
+export default function QuestionListItem({
+  row,
+  projectId,
+}: {
+  row: QuestionListRow;
+  projectId: string;
+}) {
   return (
     <li className="group flex gap-4 px-5 py-4 transition-colors hover:bg-surface-soft">
       <div className="flex w-24 shrink-0 flex-col items-end gap-1.5 pt-1 sm:w-28">
@@ -23,7 +29,7 @@ export default function QuestionListItem({ row }: { row: QuestionListRow }) {
       <div className="min-w-0 flex-1">
         <h3 className="text-[17px] font-medium leading-snug text-foreground">
           <Link
-            href={`/questions/${row.id}`}
+            href={`/projects/${projectId}/questions/${row.id}`}
             className="focus-ring rounded transition-colors group-hover:text-accent"
           >
             {row.title}
@@ -36,7 +42,7 @@ export default function QuestionListItem({ row }: { row: QuestionListRow }) {
           <ul className="flex flex-wrap gap-1.5">
             {row.tags.slice(0, 4).map((t) => (
               <li key={t}>
-                <TagLabel name={t} />
+                <TagLabel name={t} projectId={projectId} />
               </li>
             ))}
           </ul>

@@ -3,9 +3,10 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { House, MessagesSquare, Tags, PenSquare, X, LogOut } from "lucide-react";
+import { FolderKanban, X, LogOut } from "lucide-react";
 import type { User } from "@/lib/types";
 import { Logo } from "@/components/layout/AppHeader";
+import { NAV_ITEMS } from "@/components/layout/nav-items";
 
 export default function MobileNav({
   open,
@@ -42,12 +43,6 @@ export default function MobileNav({
     }
   }
 
-  const items = [
-    { href: "/", label: "홈", icon: House },
-    { href: "/questions", label: "질문", icon: MessagesSquare },
-    { href: "/tags", label: "태그", icon: Tags },
-  ];
-
   return (
     <>
       <div
@@ -79,7 +74,7 @@ export default function MobileNav({
 
         <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="모바일 내비게이션">
           <ul className="space-y-0.5">
-            {items.map(({ href, label, icon: Icon }) => {
+            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
               const active =
                 href === "/"
                   ? pathname === "/"
@@ -106,12 +101,12 @@ export default function MobileNav({
 
           <div className="mt-4 border-t border-border pt-4">
             <Link
-              href="/questions/ask"
+              href="/projects"
               onClick={onClose}
               className="focus-ring flex items-center gap-2.5 rounded-md bg-accent px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-strong"
             >
-              <PenSquare className="h-4 w-4" strokeWidth={1.75} />
-              질문하기
+              <FolderKanban className="h-4 w-4" strokeWidth={1.75} />
+              프로젝트로 이동
             </Link>
           </div>
         </nav>

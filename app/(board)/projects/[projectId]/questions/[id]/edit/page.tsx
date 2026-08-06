@@ -8,16 +8,16 @@ export const metadata = { title: "질문 수정" };
 export default async function EditQuestionPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ projectId: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { projectId, id } = await params;
   const user = await getServerUser();
   if (!user) redirect("/login");
 
   const question = await getQuestionSummaryById(id);
-  if (!question) notFound();
+  if (!question || question.projectId !== projectId) notFound();
   if (question.authorId !== user.id) {
-    redirect(`/questions/${id}`);
+    redirect(`/projects/${projectId}/questions/${id}`);
   }
 
   return (
@@ -31,6 +31,7 @@ export default async function EditQuestionPage({
       <QuestionForm
         mode="edit"
         questionId={id}
+        projectId={projectId}
         initial={{
           title: question.title,
           problem: question.problem,

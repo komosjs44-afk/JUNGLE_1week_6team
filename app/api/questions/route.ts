@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createQuestionFromForm } from "@/lib/services/questions.service";
 import { getServerUser, requireUserId } from "@/lib/services/session";
+import { requireRoomMember } from "@/lib/services/authorization";
 import type { NewQuestionInput } from "@/lib/repositories/questions.repository";
 
 export const runtime = "nodejs";
@@ -24,9 +25,20 @@ export async function POST(request: Request) {
   if (!title) {
     return NextResponse.json({ error: "제목을 입력해 주세요." }, { status: 400 });
   }
+  if (!body.projectId) {
+    return NextResponse.json({ error: "프로젝트 정보가 없습니다." }, { status: 400 });
+  }
+
+  try {
+    await requireRoomMember(authorId, body.projectId);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "권한이 없습니다.";
+    return NextResponse.json({ error: message }, { status: 403 });
+  }
 
   const question = await createQuestionFromForm({
     authorId,
+    projectId: body.projectId,
     title,
     summary: (body.summary ?? "").trim(),
     problem: (body.problem ?? "").trim(),
@@ -43,7 +55,6 @@ export async function POST(request: Request) {
     createdByAi: Boolean(body.createdByAi),
   });
 
-  revalidatePath("/questions");
-  revalidatePath("/");
+  revalidatePath(`/projects/${body.projectId}/questions`);
   return NextResponse.json({ question }, { status: 201 });
 }

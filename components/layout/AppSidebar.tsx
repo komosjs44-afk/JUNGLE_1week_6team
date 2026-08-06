@@ -2,22 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, MessagesSquare, Tags } from "lucide-react";
-
-const ITEMS = [
-  { href: "/", label: "홈", icon: House },
-  { href: "/questions", label: "질문", icon: MessagesSquare },
-  { href: "/tags", label: "태그", icon: Tags },
-];
+import { NAV_ITEMS } from "@/components/layout/nav-items";
 
 export default function AppSidebar() {
   const pathname = usePathname();
 
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
-    if (href === "/questions") {
-      return pathname === "/questions" || pathname.startsWith("/questions/");
-    }
     return pathname.startsWith(href);
   }
 
@@ -27,7 +18,7 @@ export default function AppSidebar() {
         탐색
       </p>
       <ul className="space-y-0.5">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isActive(href);
           return (
             <li key={href}>

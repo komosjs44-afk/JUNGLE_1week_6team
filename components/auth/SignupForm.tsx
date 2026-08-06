@@ -34,7 +34,7 @@ export default function SignupForm() {
         setError(data.error ?? "회원가입에 실패했습니다.");
         return;
       }
-      router.push("/questions");
+      router.push("/projects");
       router.refresh();
     } catch {
       setError("네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
