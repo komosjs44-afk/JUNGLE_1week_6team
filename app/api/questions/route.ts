@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { createQuestionFromForm } from "@/lib/services/questions.service";
+import { createQuestionFromForm, computeQuestionValueScore } from "@/lib/services/questions.service";
 import { getServerUser, requireUserId } from "@/lib/services/session";
 import { requireRoomMember } from "@/lib/services/authorization";
 import type { NewQuestionInput } from "@/lib/repositories/questions.repository";
@@ -36,23 +36,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 403 });
   }
 
+  const fields = {
+    problem: (body.problem ?? "").trim(),
+    cause: (body.cause ?? "").trim(),
+    solution: (body.solution ?? "").trim(),
+    attempts: (body.attempts ?? "").trim(),
+    errorMessage: (body.errorMessage ?? "").trim(),
+    warning: (body.warning ?? "").trim(),
+  };
+  const important = Boolean(body.important);
+  const valueScore = computeQuestionValueScore(fields);
+
   const question = await createQuestionFromForm({
     authorId,
     projectId: body.projectId,
     title,
     summary: (body.summary ?? "").trim(),
-    problem: (body.problem ?? "").trim(),
+    ...fields,
     environment: (body.environment ?? "").trim(),
-    errorMessage: (body.errorMessage ?? "").trim(),
-    cause: (body.cause ?? "").trim(),
-    attempts: (body.attempts ?? "").trim(),
-    solution: (body.solution ?? "").trim(),
-    warning: (body.warning ?? "").trim(),
     status: body.status ?? "solved",
     tags: Array.isArray(body.tags)
       ? [...new Set(body.tags.map((t) => t.trim()).filter(Boolean))]
       : [],
     createdByAi: Boolean(body.createdByAi),
+    important,
+    valueScore,
   });
 
   revalidatePath(`/projects/${body.projectId}/questions`);

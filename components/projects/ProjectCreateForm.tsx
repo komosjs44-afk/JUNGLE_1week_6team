@@ -49,7 +49,7 @@ export default function ProjectCreateForm() {
           onChange={(e) => setName(e.target.value)}
           placeholder="예: 정글 6팀 개발로그"
           required
-          className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint"
+          className="focus-ring input-base w-full px-3 py-2 text-sm"
         />
       </div>
       <div>
@@ -61,7 +61,7 @@ export default function ProjectCreateForm() {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={3}
-          className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint"
+          className="focus-ring input-base w-full px-3 py-2 text-sm"
         />
       </div>
 

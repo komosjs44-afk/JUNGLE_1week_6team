@@ -84,14 +84,22 @@ export default function MembersList({
           {error}
         </p>
       )}
-      <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
+      <ul className="surface-card divide-y divide-border overflow-hidden">
         {members.map((m) => (
           <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground">{m.name}</span>
-              {m.userId === currentUserId && (
-                <span className="text-xs text-muted">(나)</span>
-              )}
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-strong">
+                {m.name.slice(0, 1)}
+              </span>
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                  {m.name}
+                  {m.userId === currentUserId && (
+                    <span className="text-xs text-faint">(나)</span>
+                  )}
+                </p>
+                <p className="text-xs text-muted">{ROLE_LABEL[m.role]}</p>
+              </div>
             </div>
             {canManage ? (
               <div className="flex items-center gap-2">
@@ -99,7 +107,7 @@ export default function MembersList({
                   value={m.role}
                   disabled={busyId === m.id}
                   onChange={(e) => changeRole(m.id, e.target.value as ProjectRole)}
-                  className="focus-ring rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
+                  className="focus-ring input-base px-2 py-1 text-xs"
                 >
                   <option value="owner">소유자</option>
                   <option value="admin">관리자</option>

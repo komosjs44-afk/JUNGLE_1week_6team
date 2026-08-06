@@ -22,7 +22,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = analyzeDevelopmentLog({ raw, important: Boolean(body.important) });
+    // "중요한 기록으로 표시" 체크는 UI(배지 색상) 전용 신호이며 AI 점수 계산에는
+    // 반영하지 않는다 — 항상 important: false로 분석한다.
+    const result = analyzeDevelopmentLog({ raw, important: false });
     return NextResponse.json(result);
   } catch {
     return NextResponse.json(

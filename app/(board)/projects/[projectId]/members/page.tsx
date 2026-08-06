@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { KeyRound } from "lucide-react";
 import { getServerUser } from "@/lib/services/session";
 import { requireRoomMember } from "@/lib/services/authorization";
 import { getProjectById } from "@/lib/repositories/projects.repository";
@@ -34,18 +36,30 @@ export default async function ProjectMembersPage({
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">팀원 관리</h1>
-        <p className="mt-1 text-sm text-secondary">{members.length}명의 멤버가 있습니다.</p>
+      <header className="flex items-center gap-2.5">
+        <h1 className="text-lg font-semibold tracking-tight text-foreground">Members</h1>
+        <span className="rounded-md bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-secondary">
+          {members.length}
+        </span>
       </header>
 
       {canManage && (
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <p className="text-sm font-medium text-foreground">초대 코드</p>
-          <p className="mt-1 font-mono text-lg tracking-wider text-accent-strong">
-            {project.inviteCode}
-          </p>
-          <p className="mt-1 text-xs text-muted">이 코드를 팀원에게 공유해 프로젝트에 초대하세요.</p>
+        <div className="surface-card flex flex-wrap items-center justify-between gap-3 p-4">
+          <div>
+            <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+              <KeyRound className="h-4 w-4 text-muted" strokeWidth={1.75} />
+              Invite code
+            </p>
+            <p className="mt-1 font-mono text-xl tracking-wider text-foreground">
+              {project.inviteCode}
+            </p>
+          </div>
+          <Link
+            href="/projects/join"
+            className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-secondary transition-colors hover:bg-surface-muted"
+          >
+            참여 방법
+          </Link>
         </div>
       )}
 

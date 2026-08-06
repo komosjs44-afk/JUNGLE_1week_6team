@@ -24,6 +24,8 @@ interface QuestionRow {
   created_at: string;
   updated_at: string;
   project_id: string | null;
+  value_score: number;
+  important: boolean;
 }
 
 function rowToQuestion(row: QuestionRow): Question {
@@ -47,6 +49,8 @@ function rowToQuestion(row: QuestionRow): Question {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     projectId: row.project_id ?? undefined,
+    valueScore: row.value_score,
+    important: row.important,
   };
 }
 
@@ -142,6 +146,8 @@ export async function listQuestions(filters: QuestionFilters): Promise<{
     authorId: q.authorId,
     createdByAi: q.createdByAi,
     createdAt: q.createdAt,
+    valueScore: q.valueScore,
+    important: q.important,
   }));
 
   return { items, total };
@@ -200,6 +206,8 @@ export interface NewQuestionInput {
   status: Question["status"];
   tags: string[];
   createdByAi: boolean;
+  valueScore: number;
+  important: boolean;
 }
 
 export async function createQuestion(input: NewQuestionInput): Promise<Question> {
@@ -225,6 +233,8 @@ export async function createQuestion(input: NewQuestionInput): Promise<Question>
         view_count: 0,
         tags: input.tags,
         created_by_ai: input.createdByAi,
+        value_score: input.valueScore,
+        important: input.important,
         created_at: now,
         updated_at: now,
       })
@@ -254,6 +264,8 @@ export async function createQuestion(input: NewQuestionInput): Promise<Question>
     viewCount: 0,
     tags: input.tags,
     createdByAi: input.createdByAi,
+    valueScore: input.valueScore,
+    important: input.important,
     createdAt: now,
     updatedAt: now,
   };
@@ -297,6 +309,8 @@ export async function updateQuestion(id: string, patch: QuestionPatch): Promise<
         content: patch.content,
         status: patch.status,
         tags: patch.tags,
+        value_score: patch.valueScore,
+        important: patch.important,
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)

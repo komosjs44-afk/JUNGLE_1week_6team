@@ -57,6 +57,8 @@ create table if not exists public.questions (
   view_count int not null default 0,
   tags text[] not null default '{}',
   created_by_ai boolean not null default false,
+  value_score int not null default 0,
+  important boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

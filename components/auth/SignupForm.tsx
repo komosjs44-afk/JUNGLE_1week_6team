@@ -63,7 +63,7 @@ export default function SignupForm() {
             onChange={(e) => setName(e.target.value)}
             placeholder="홍길동"
             required
-            className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint"
+            className="focus-ring input-base w-full px-3 py-2 text-sm"
           />
         </div>
         <div>
@@ -78,7 +78,7 @@ export default function SignupForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@jungle.dev"
             required
-            className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint"
+            className="focus-ring input-base w-full px-3 py-2 text-sm"
           />
         </div>
         <div>
@@ -93,7 +93,7 @@ export default function SignupForm() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="4자 이상"
             required
-            className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint"
+            className="focus-ring input-base w-full px-3 py-2 text-sm"
           />
         </div>
         <div>
@@ -108,7 +108,7 @@ export default function SignupForm() {
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="비밀번호를 한 번 더 입력"
             required
-            className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint"
+            className="focus-ring input-base w-full px-3 py-2 text-sm"
           />
         </div>
 

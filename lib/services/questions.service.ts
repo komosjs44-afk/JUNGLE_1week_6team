@@ -9,6 +9,7 @@ import {
 import type { Question, QuestionFilters } from "@/lib/types";
 import { getAnswersByQuestion } from "@/lib/services/answers.service";
 import { resolveProfileName, resolveProfileNames } from "@/lib/services/profiles.service";
+import { calculateKnowledgeScore } from "@/lib/services/ai.service";
 
 export interface QuestionListRow {
   id: string;
@@ -21,6 +22,36 @@ export interface QuestionListRow {
   authorName: string;
   createdByAi: boolean;
   createdAt: string;
+  valueScore: number;
+  important: boolean;
+}
+
+/**
+ * 구조화된 필드를 합쳐 AI 가치 점수를 계산한다. "AI로 분석하기"를 건너뛰고
+ * 직접 입력만 해도 모든 게시글이 점수를 갖도록, 제출 시점에 항상 재계산한다.
+ *
+ * 작성자의 "중요한 기록으로 표시" 체크(important)는 점수 계산에 포함하지
+ * 않는다 — 배지 색상 등 UI 표시에만 쓰이므로 항상 important: false로 계산한다.
+ */
+export function computeQuestionValueScore(fields: {
+  problem: string;
+  cause: string;
+  solution: string;
+  attempts: string;
+  errorMessage: string;
+  warning: string;
+}): number {
+  const raw = [
+    fields.problem,
+    fields.cause,
+    fields.solution,
+    fields.attempts,
+    fields.errorMessage,
+    fields.warning,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return calculateKnowledgeScore({ raw, important: false }).breakdown.total;
 }
 
 export async function getQuestionList(filters: QuestionFilters): Promise<{

@@ -9,22 +9,17 @@ export default function QuestionsHeader({
   projectId: string;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-[28px] font-semibold tracking-tight text-foreground">
-          질문
-        </h1>
-        <p className="mt-1 text-sm text-secondary">
-          팀에서 겪은 개발 문제와 검증된 해결 경험을 공유합니다.
-        </p>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5">
+        <h1 className="text-lg font-semibold tracking-tight text-foreground">Questions</h1>
+        <span className="rounded-md bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-secondary">
+          {total.toLocaleString()}
+        </span>
       </div>
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-muted">{total.toLocaleString()}개의 기록</span>
-        <Button href={`/projects/${projectId}/questions/ask`}>
-          <PenSquare className="h-4 w-4" strokeWidth={1.75} />
-          질문 작성
-        </Button>
-      </div>
+      <Button href={`/projects/${projectId}/questions/ask`}>
+        <PenSquare className="h-4 w-4" strokeWidth={1.75} />
+        New Post
+      </Button>
     </div>
   );
 }

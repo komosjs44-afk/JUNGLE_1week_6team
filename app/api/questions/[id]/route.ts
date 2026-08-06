@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getQuestionSummaryById, removeQuestion } from "@/lib/services/questions.service";
+import {
+  getQuestionSummaryById,
+  removeQuestion,
+  computeQuestionValueScore,
+} from "@/lib/services/questions.service";
 import { updateQuestion } from "@/lib/repositories/questions.repository";
 import { getServerUser } from "@/lib/services/session";
 import { requireRoomAdmin, requireRoomMember } from "@/lib/services/authorization";
@@ -59,19 +63,27 @@ export async function PATCH(
     ? (body.status as QuestionStatus)
     : question.status;
 
+  const important = typeof body.important === "boolean" ? body.important : question.important;
+  const fields = {
+    problem: str("problem"),
+    cause: str("cause"),
+    solution: str("solution"),
+    attempts: str("attempts"),
+    errorMessage: str("errorMessage"),
+    warning: str("warning"),
+  };
+  const valueScore = computeQuestionValueScore(fields);
+
   const patch: QuestionPatch = {
     title,
     summary: str("summary"),
-    problem: str("problem"),
     environment: str("environment"),
-    errorMessage: str("errorMessage"),
-    cause: str("cause"),
-    attempts: str("attempts"),
-    solution: str("solution"),
-    warning: str("warning"),
+    ...fields,
     status,
     tags,
     createdByAi: Boolean(body.createdByAi),
+    important,
+    valueScore,
   };
 
   const updated = await updateQuestion(id, patch);

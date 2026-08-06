@@ -18,7 +18,7 @@ export default function QuestionList({
 
   if (isEmpty) {
     return (
-      <div className="rounded-xl bg-surface p-6">
+      <div className="surface-card p-6">
         <EmptyState
           kind="search"
           actionLabel="새 질문 작성"
@@ -29,10 +29,12 @@ export default function QuestionList({
   }
 
   return (
-    <ul className="divide-y divide-border border-b border-border bg-surface">
-      {rows.map((row) => (
-        <QuestionListItem key={row.id} row={row} projectId={projectId} />
-      ))}
-    </ul>
+    <div className="surface-card divide-y divide-border overflow-hidden">
+      <ul className="divide-y divide-border">
+        {rows.map((row) => (
+          <QuestionListItem key={row.id} row={row} projectId={projectId} />
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -171,10 +171,8 @@ export function generateKnowledgeDraft(input: DevelopmentLogInput): {
     tags,
   };
 
-  if (!resolved || decision === "skip") {
-    return { analysis, draft: null };
-  }
-
+  // 점수/해결 여부와 관계없이 AI 초안은 항상 생성한다. 최종 게시 여부는
+  // 사용자가 STEP 3에서 검토 후 결정한다 (점수는 권장 문구로만 안내).
   const lines = input.raw
     .split(/\n+/)
     .map(line)

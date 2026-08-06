@@ -9,12 +9,13 @@ export default async function JoinProjectPage() {
   if (!user) redirect("/login");
 
   return (
-    <div className="mx-auto max-w-md space-y-6">
+    <div className="mx-auto max-w-xl space-y-6">
       <header>
-        <h1 className="text-[26px] font-semibold tracking-tight text-foreground">프로젝트 참여</h1>
-        <p className="mt-1 text-sm text-secondary">팀원에게 받은 초대 코드를 입력해 주세요.</p>
+        <h1 className="text-lg font-semibold tracking-tight text-foreground">Join Project</h1>
       </header>
-      <ProjectJoinForm />
+      <div className="surface-card p-6">
+        <ProjectJoinForm />
+      </div>
     </div>
   );
 }

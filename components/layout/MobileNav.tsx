@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FolderKanban, X, LogOut } from "lucide-react";
+import { X, LogOut } from "lucide-react";
 import type { User } from "@/lib/types";
-import { Logo } from "@/components/layout/AppHeader";
+import { LogoMark } from "@/components/layout/AppHeader";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
-import Button from "@/components/common/Button";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import Button from "@/components/common/Button";
 
 export default function MobileNav({
   open,
@@ -63,7 +63,7 @@ export default function MobileNav({
         aria-label="모바일 메뉴"
       >
         <div className="flex h-14 items-center justify-between border-b border-border px-4">
-          <Logo />
+          <LogoMark />
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <button
@@ -78,16 +78,36 @@ export default function MobileNav({
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="모바일 내비게이션">
+          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">
+            서비스
+          </p>
           <ul className="space-y-0.5">
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              if (item.disabled || !item.href) {
+                return (
+                  <li key={item.label}>
+                    <span
+                      aria-disabled="true"
+                      className="flex cursor-not-allowed items-center gap-2.5 rounded-md px-3 py-2.5 text-sm text-faint"
+                    >
+                      <Icon className="h-4 w-4" strokeWidth={1.5} />
+                      {item.label}
+                      <span className="ml-auto rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-muted">
+                        곧 제공
+                      </span>
+                    </span>
+                  </li>
+                );
+              }
               const active =
-                href === "/"
+                item.href === "/"
                   ? pathname === "/"
-                  : pathname === href || pathname.startsWith(`${href}/`);
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
-                <li key={href}>
+                <li key={item.label}>
                   <Link
-                    href={href}
+                    href={item.href}
                     onClick={onClose}
                     aria-current={active ? "page" : undefined}
                     className={`focus-ring flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm transition-colors ${
@@ -97,19 +117,12 @@ export default function MobileNav({
                     }`}
                   >
                     <Icon className="h-4 w-4" strokeWidth={1.75} />
-                    {label}
+                    {item.label}
                   </Link>
                 </li>
               );
             })}
           </ul>
-
-          <div className="mt-4 border-t border-border pt-4">
-            <Button href="/projects" onClick={onClose} className="w-full justify-start">
-              <FolderKanban className="h-4 w-4" strokeWidth={1.75} />
-              프로젝트로 이동
-            </Button>
-          </div>
         </nav>
 
         <div className="border-t border-border p-3">

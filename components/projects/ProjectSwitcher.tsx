@@ -16,7 +16,7 @@ export default function ProjectSwitcher({
   return (
     <select
       value={currentProjectId}
-      onChange={(e) => router.push(`/projects/${e.target.value}/questions`)}
+      onChange={(e) => router.push(`/projects/${e.target.value}`)}
       className="focus-ring rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
       aria-label="프로젝트 전환"
     >

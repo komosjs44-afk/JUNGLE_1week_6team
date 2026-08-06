@@ -5,6 +5,7 @@ import { requireRoomMember } from "@/lib/services/authorization";
 import { getProjectById } from "@/lib/repositories/projects.repository";
 import { getMyProjects } from "@/lib/services/projects.service";
 import RightPanel from "@/components/layout/RightPanel";
+import ProjectTabs from "@/components/layout/ProjectTabs";
 import ProjectSwitcher from "@/components/projects/ProjectSwitcher";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -38,37 +39,34 @@ export default async function ProjectLayout({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-        <div>
-          <p className="text-xs text-muted">
-            <Link href="/projects" className="hover:underline">
-              내 프로젝트
-            </Link>{" "}
-            / {project.name}
-          </p>
-          <h2 className="mt-0.5 text-lg font-semibold text-foreground">{project.name}</h2>
-        </div>
-        <div className="flex items-center gap-3 text-sm">
-          <ProjectSwitcher
-            projects={myProjects.map((p) => ({ id: p.id, name: p.name }))}
-            currentProjectId={projectId}
-          />
-          <span className="rounded-md bg-surface-muted px-2 py-1 text-xs font-medium text-secondary">
-            {ROLE_LABEL[member.role] ?? member.role}
+      <div className="surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted font-mono text-sm font-bold text-secondary">
+            {project.name.slice(0, 1)}
           </span>
-          <nav className="flex gap-3">
-            <Link href={`/projects/${projectId}/questions`} className="hover:underline">
-              질문
-            </Link>
-            <Link href={`/projects/${projectId}/tags`} className="hover:underline">
-              태그
-            </Link>
-            <Link href={`/projects/${projectId}/members`} className="hover:underline">
-              팀원
-            </Link>
-          </nav>
+          <div className="min-w-0">
+            <h2 className="truncate text-lg font-semibold text-foreground">{project.name}</h2>
+            <p className="flex items-center gap-2 text-xs text-muted">
+              <span className="rounded bg-surface-muted px-1.5 py-0.5 font-medium text-secondary">
+                {ROLE_LABEL[member.role] ?? member.role}
+              </span>
+              <ProjectSwitcher
+                projects={myProjects.map((p) => ({ id: p.id, name: p.name }))}
+                currentProjectId={projectId}
+              />
+            </p>
+          </div>
         </div>
+        <Link
+          href={`/projects/${projectId}/questions/ask`}
+          className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-softer px-3 py-1.5 text-sm font-medium text-accent-strong transition-colors hover:bg-accent-soft"
+        >
+          AI 기록 작성
+        </Link>
       </div>
+
+      <ProjectTabs projectId={projectId} />
+
       <div className="flex gap-6">
         <div className="min-w-0 flex-1">{children}</div>
         <RightPanel projectId={projectId} />

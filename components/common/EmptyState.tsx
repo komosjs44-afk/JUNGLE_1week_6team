@@ -10,12 +10,12 @@ const META: Record<
   question: {
     icon: FileQuestion,
     title: "아직 등록된 질문이 없습니다",
-    description: "팀에서 겪은 첫 번째 개발 문제를 기록해 보세요.",
+    description: "첫 번째 기록을 남겨보세요.",
   },
   search: {
     icon: SearchX,
     title: "검색 결과가 없습니다",
-    description: "다른 검색어나 필터로 다시 시도해 보세요.",
+    description: "검색어나 필터를 변경해 보세요.",
   },
   error: {
     icon: AlertCircle,
@@ -25,12 +25,12 @@ const META: Record<
   auth: {
     icon: Lock,
     title: "로그인이 필요합니다",
-    description: "질문과 답변을 작성하려면 로그인해 주세요.",
+    description: "로그인 후 이용할 수 있습니다.",
   },
   answer: {
     icon: FileQuestion,
     title: "아직 답변이 없습니다",
-    description: "이 문제를 해결했다면 첫 번째 답변을 남겨 주세요.",
+    description: "첫 번째 답변을 남겨보세요.",
   },
 };
 

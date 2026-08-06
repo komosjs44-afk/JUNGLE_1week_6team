@@ -55,7 +55,7 @@ export default function LoginForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@jungle.dev"
             required
-            className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint"
+            className="focus-ring input-base w-full px-3 py-2 text-sm"
           />
         </div>
         <div>
@@ -68,9 +68,9 @@ export default function LoginForm() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••"
+            placeholder="****"
             required
-            className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint"
+            className="focus-ring input-base w-full px-3 py-2 text-sm"
           />
         </div>
 
@@ -92,7 +92,7 @@ export default function LoginForm() {
         </Link>
       </p>
 
-      <div className="mt-6 rounded-md bg-surface-muted px-3 py-2.5 text-xs text-muted">
+      <div className="mt-6 rounded-lg bg-surface-muted px-3 py-2.5 text-xs text-muted">
         <p className="font-medium text-secondary">시연용 계정</p>
         <p className="mt-0.5">
           이메일: <code className="font-mono">leehyeon@jungle.dev</code> / 비밀번호:{" "}

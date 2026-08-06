@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, X } from "lucide-react";
+import { Sparkles, CheckCircle2, FileText } from "lucide-react";
 import type { QuestionStatus } from "@/lib/types";
 import type { AiDraftResponse } from "@/lib/types/ai";
 import Button from "@/components/common/Button";
@@ -19,6 +19,7 @@ interface FormValues {
   summary: string;
   tags: string[];
   status: QuestionStatus;
+  important: boolean;
 }
 
 const INITIAL: FormValues = {
@@ -33,11 +34,226 @@ const INITIAL: FormValues = {
   summary: "",
   tags: [],
   status: "solved",
+  important: false,
 };
+
+type AiPhase = "idle" | "loading" | "done" | "error";
+
+function Stepper({ phase }: { phase: AiPhase }) {
+  const steps = [
+    { label: "로그 입력", done: phase === "done", active: phase === "idle" },
+    { label: "AI 분석", done: phase === "done", active: phase === "loading" || phase === "done" || phase === "error" },
+    { label: "기록 확인", done: false, active: true },
+  ];
+  return (
+    <ol className="flex items-center gap-2" aria-label="작성 단계">
+      {steps.map((s, i) => (
+        <li key={s.label} className="flex items-center gap-2">
+          {i > 0 && <span className="h-px w-6 bg-border" />}
+          <span
+            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium ring-1 ${
+              s.done
+                ? "bg-solved-soft text-solved ring-solved/30"
+                : s.active
+                  ? "bg-accent-soft text-accent-strong ring-accent/30"
+                  : "bg-surface-muted text-faint ring-transparent"
+            }`}
+          >
+            {s.done ? (
+              <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2} />
+            ) : (
+              <span className="font-mono font-bold">{i + 1}</span>
+            )}
+            {s.label}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function AiLogPanel({
+  phase,
+  important,
+  onImportantChange,
+  onAnalyze,
+  onDraft,
+}: {
+  phase: AiPhase;
+  important: boolean;
+  onImportantChange: (v: boolean) => void;
+  onAnalyze: () => void;
+  onDraft: (result: AiDraftResponse) => void;
+}) {
+  const [raw, setRaw] = useState("");
+  const [result, setResult] = useState<AiDraftResponse | null>(null);
+  const [error, setError] = useState("");
+
+  async function analyze() {
+    if (!raw.trim() || phase === "loading") return;
+    setError("");
+    onAnalyze();
+    try {
+      const res = await fetch("/api/ai/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ raw, important }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "AI 분석에 실패했습니다.");
+        return;
+      }
+      setResult(data);
+      onDraft(data);
+    } catch {
+      setError("AI 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+
+  const score = result?.analysis.score;
+  const decision = result?.analysis.decision;
+
+  return (
+    <div className="space-y-4">
+      <div className="surface-card p-5">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-soft text-accent-strong">
+            <Sparkles className="h-4 w-4" strokeWidth={1.75} />
+          </span>
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">STEP 1 · 로그 입력</h3>
+            <p className="text-xs text-muted">Claude Code · Codex 대화, 터미널 로그, 메모를 붙여넣으세요.</p>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <label htmlFor="ai-raw" className="mb-1.5 block text-sm font-medium text-foreground">
+            로그 내용
+          </label>
+          <textarea
+            id="ai-raw"
+            value={raw}
+            onChange={(e) => setRaw(e.target.value)}
+            rows={9}
+            placeholder={
+              "예시)\nGit 브랜치 병합 충돌이 계속 났습니다.\nmain과 develop에서 같은 파일을 고쳤습니다.\nERROR: CONFLICT (content): Merge conflict in lib/ai/service.ts\n\n결국 git merge를 로컬에서 하고 VSCode로 충돌을 정리했습니다. 재시작하니 잘 됐습니다."
+            }
+            className="focus-ring input-base w-full px-3 py-2 font-mono text-sm"
+          />
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-sm text-body">
+            <input
+              type="checkbox"
+              checked={important}
+              onChange={(e) => onImportantChange(e.target.checked)}
+              className="h-4 w-4 accent-accent"
+            />
+            중요한 기록으로 표시
+          </label>
+          <Button onClick={analyze} disabled={!raw.trim()} loading={phase === "loading"}>
+            {phase === "loading" ? "분석 중..." : "Analyze with AI"}
+          </Button>
+        </div>
+
+        {error && (
+          <p className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>
+        )}
+      </div>
+
+      <div className="surface-card p-5">
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 text-muted" strokeWidth={1.75} />
+          <h3 className="text-sm font-semibold text-foreground">STEP 2 · AI 분석</h3>
+        </div>
+
+        {phase === "idle" && (
+          <p className="mt-3 text-sm text-muted">
+            가치 점수와 구조화된 초안이 생성됩니다.
+          </p>
+        )}
+
+        {phase === "error" && result === null && (
+          <p className="mt-3 text-sm text-danger">분석 중 문제가 발생했습니다. 다시 시도해 주세요.</p>
+        )}
+
+        {phase === "done" && result && (
+          <div className="mt-3 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
+                  result.analysis.resolved ? "bg-solved-soft text-solved" : "bg-open-soft text-open"
+                }`}
+              >
+                {result.analysis.resolved ? "해결됨" : "미해결"}
+              </span>
+              {score && (
+                <span className="text-sm font-semibold text-foreground">
+                  기록 가치 {score.total}
+                  <span className="text-xs text-muted">/100</span>
+                </span>
+              )}
+              {decision === "create" && (
+                <span className="rounded-md bg-solved-soft px-2 py-1 text-xs font-medium text-solved">
+                  공유 가치 높음
+                </span>
+              )}
+              {decision === "suggest" && (
+                <span className="rounded-md bg-review-soft px-2 py-1 text-xs font-medium text-review">
+                  보완 가능
+                </span>
+              )}
+              {decision === "skip" && (
+                <span className="rounded-md bg-surface-muted px-2 py-1 text-xs font-medium text-secondary">
+                  공유 가치 낮음
+                </span>
+              )}
+            </div>
+
+            {result.analysis.reasons.length > 0 && (
+              <ul className="space-y-1.5 rounded-lg bg-surface-soft p-3">
+                {result.analysis.reasons.map((r) => (
+                  <li key={r.key} className="flex items-start gap-2 text-xs text-secondary">
+                    <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                    <span>
+                      <span className="font-medium text-foreground">{score?.[r.key]}</span> — {r.reason}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {decision === "create" && (
+              <p className="rounded-md bg-solved-soft px-3 py-2 text-sm text-solved">
+                팀 공유를 적극 추천합니다.
+              </p>
+            )}
+            {decision === "suggest" && (
+              <p className="rounded-md bg-review-soft px-3 py-2 text-sm text-review">
+                내용을 보완한 뒤 공유하는 것을 추천합니다.
+              </p>
+            )}
+            {decision === "skip" && (
+              <p className="rounded-md bg-surface-muted px-3 py-2 text-sm text-secondary">
+                개인 기록으로 저장하는 것을 권장합니다. 점수와 관계없이 아래 초안은 그대로 활용할 수 있습니다.
+              </p>
+            )}
+            {result.draft && (
+              <p className="rounded-md bg-accent-softer px-3 py-2 text-[13px] text-accent-strong">
+                초안이 입력 필드에 채워졌습니다. 확인·수정 후 게시 여부를 결정하세요.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function field(
   label: string,
-  description: string,
   value: string,
   onChange: (v: string) => void,
   opts: {
@@ -60,9 +276,7 @@ function field(
           </span>
         )}
       </label>
-      {opts.description && (
-        <p className="mb-1.5 text-xs text-muted">{opts.description}</p>
-      )}
+      {opts.description && <p className="mb-1.5 text-xs text-muted">{opts.description}</p>}
       {opts.multiline ? (
         <textarea
           id={opts.id}
@@ -70,9 +284,7 @@ function field(
           onChange={(e) => onChange(e.target.value)}
           placeholder={opts.placeholder}
           rows={opts.rows ?? 4}
-          className={`focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint ${
-            opts.mono ? "font-mono" : ""
-          }`}
+          className={`focus-ring input-base w-full px-3 py-2 text-sm ${opts.mono ? "font-mono" : ""}`}
         />
       ) : (
         <input
@@ -81,169 +293,8 @@ function field(
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={opts.placeholder}
-          className={`focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-faint ${
-            opts.mono ? "font-mono" : ""
-          }`}
+          className="focus-ring input-base w-full px-3 py-2 text-sm"
         />
-      )}
-    </div>
-  );
-}
-
-function AiLogPanel({
-  onDraft,
-}: {
-  onDraft: (result: AiDraftResponse) => void;
-}) {
-  const [raw, setRaw] = useState("");
-  const [important, setImportant] = useState(false);
-  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const [result, setResult] = useState<AiDraftResponse | null>(null);
-  const [error, setError] = useState("");
-
-  async function analyze() {
-    if (!raw.trim()) return;
-    setState("loading");
-    setError("");
-    try {
-      const res = await fetch("/api/ai/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ raw, important }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error ?? "AI 분석에 실패했습니다.");
-        setState("error");
-        return;
-      }
-      setResult(data);
-      setState("done");
-      onDraft(data);
-    } catch {
-      setError("AI 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
-      setState("error");
-    }
-  }
-
-  const score = result?.analysis.score;
-  const decision = result?.analysis.decision;
-
-  return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <div className="flex items-center gap-2">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-soft text-accent-strong">
-          <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
-        </span>
-        <div>
-          <h3 className="text-sm font-semibold text-foreground">AI로 해결 기록 정리하기</h3>
-          <p className="text-xs text-muted">
-            Claude Code · Codex 대화, 터미널 로그, 메모를 붙여넣으면 구조화된 초안을 만듭니다.
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-3">
-        <label htmlFor="ai-raw" className="mb-1 block text-sm font-medium text-foreground">
-          로그 내용
-        </label>
-        <textarea
-          id="ai-raw"
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
-          rows={7}
-          placeholder={
-            "예시)\nGit 브랜치 병합 충돌이 계속 났습니다.\nmain과 develop에서 같은 파일을 고쳤습니다.\nERROR: CONFLICT (content): Merge conflict in lib/ai/service.ts\n\n결국 git merge를 로컬에서 하고 VSCode로 충돌을 정리했습니다. 재시작하니 잘 됐습니다."
-          }
-          className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-sm text-foreground placeholder:text-faint"
-        />
-      </div>
-
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm text-body">
-          <input
-            type="checkbox"
-            checked={important}
-            onChange={(e) => setImportant(e.target.checked)}
-            className="h-4 w-4 accent-accent"
-          />
-          중요한 기록으로 표시 (가치 점수 +20)
-        </label>
-        <Button onClick={analyze} disabled={!raw.trim()} loading={state === "loading"}>
-          {state === "loading" ? "분석 중..." : "AI로 해결 기록 정리하기"}
-        </Button>
-      </div>
-
-      {state === "error" && (
-        <p className="mt-3 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>
-      )}
-
-      {state === "done" && result && (
-        <div className="mt-4 space-y-3 border-t border-border pt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${
-                result.analysis.resolved
-                  ? "bg-solved-soft text-solved"
-                  : "bg-open-soft text-open"
-              }`}
-            >
-              {result.analysis.resolved ? "해결 여부: 해결됨" : "해결 여부: 미해결"}
-            </span>
-            {score && (
-              <span className="text-xs font-semibold text-foreground">
-                기록 가치 점수 {score.total}/100
-              </span>
-            )}
-            {decision === "create" && (
-              <span className="rounded-md bg-accent-soft px-2 py-1 text-xs font-medium text-accent-strong">
-                게시글 초안 생성
-              </span>
-            )}
-            {decision === "suggest" && (
-              <span className="rounded-md bg-review-soft px-2 py-1 text-xs font-medium text-review">
-                초안 생성 제안
-              </span>
-            )}
-            {decision === "skip" && (
-              <span className="rounded-md bg-surface-muted px-2 py-1 text-xs font-medium text-secondary">
-                기록 생략 권장
-              </span>
-            )}
-          </div>
-
-          {result.analysis.reasons.length > 0 && (
-            <ul className="space-y-1.5 rounded-md bg-surface-muted p-3">
-              {result.analysis.reasons.map((r) => (
-                <li key={r.key} className="flex items-start gap-2 text-xs text-secondary">
-                  <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-faint" />
-                  <span>
-                    <span className="font-medium text-body">{score?.[r.key]}</span> — {r.reason}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {!result.analysis.resolved && (
-            <p className="rounded-md bg-open-soft px-3 py-2 text-sm text-open">
-              미해결 로그는 해결 사례로 게시할 수 없습니다. 직접 작성 탭에서 상태를 &apos;미해결&apos;로
-              남기거나, 해결된 과정을 추가해 다시 분석해 주세요.
-            </p>
-          )}
-          {result.analysis.resolved && result.draft && (
-            <p className="text-xs text-secondary">
-              초안이 아래 입력 필드에 채워졌습니다. 실제 해결 과정과 일치하는지 확인·수정한 뒤
-              게시해 주세요.
-            </p>
-          )}
-        </div>
-      )}
-
-      {state === "done" && result && !result.draft && result.analysis.resolved && (
-        <p className="mt-3 text-xs text-muted">
-          점수가 낮아 초안 생성을 보류했습니다. 중요 표시를 켜고 다시 시도하거나 직접 작성해 주세요.
-        </p>
       )}
     </div>
   );
@@ -266,6 +317,7 @@ export default function QuestionForm({
   const [submitState, setSubmitState] = useState<"idle" | "submitting" | "error">("idle");
   const [submitError, setSubmitError] = useState("");
   const [usedAi, setUsedAi] = useState(false);
+  const [phase, setPhase] = useState<AiPhase>("idle");
 
   function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -282,8 +334,9 @@ export default function QuestionForm({
   }
 
   function handleDraft(result: AiDraftResponse) {
+    setPhase("done");
     const d = result.draft;
-    if (!d || !result.analysis.resolved) return;
+    if (!d) return;
     setUsedAi(true);
     setValues((v) => ({
       ...v,
@@ -332,6 +385,7 @@ export default function QuestionForm({
       status: values.status,
       tags: values.tags,
       createdByAi: usedAi,
+      important: values.important,
     };
 
     try {
@@ -363,163 +417,174 @@ export default function QuestionForm({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        {usedAi && (
-          <p className="rounded-md border border-accent/30 bg-accent-softer px-3 py-2 text-sm text-accent-strong">
-            AI가 생성한 초안입니다. 실제 해결 과정과 일치하는지 확인한 후 게시해 주세요.
-          </p>
-        )}
+    <div className="space-y-5">
+      <Stepper phase={phase} />
 
-        {field("제목", "어떤 문제인지 한눈에 알 수 있게 작성해 주세요.", values.title, (v) => set("title", v), {
-          id: "f-title",
-          required: true,
-          placeholder: "예: Git 병합 충돌이 반복될 때 해결하는 방법",
-        })}
-
-        {field("문제 상황", "어떤 상황에서 발생했는지, 무엇을 하려다 실패했는지", values.problem, (v) => set("problem", v), {
-          id: "f-problem",
-          required: true,
-          multiline: true,
-          rows: 4,
-          placeholder: "무엇을 하려고 했고, 어떤 일이 벌어졌나요?",
-        })}
-
-        {field("개발 환경", "프레임워크, 버전, 실행 환경", values.environment, (v) => set("environment", v), {
-          id: "f-env",
-          multiline: true,
-          rows: 2,
-          placeholder: "예: Next.js 16, Tailwind v4, Windows",
-        })}
-
-        {field("오류 메시지", "정확한 오류 메시지를 그대로 붙여넣으면 다른 팀원이 검색하기 좋습니다.", values.errorMessage, (v) => set("errorMessage", v), {
-          id: "f-error",
-          multiline: true,
-          mono: true,
-          rows: 3,
-          placeholder: "ERROR: ...",
-        })}
-
-        {field("원인 분석", "이 문제가 왜 발생했는지", values.cause, (v) => set("cause", v), {
-          id: "f-cause",
-          multiline: true,
-          rows: 3,
-        })}
-
-        {field("시도한 방법", "시도했던 방법과 그 결과", values.attempts, (v) => set("attempts", v), {
-          id: "f-attempts",
-          multiline: true,
-          rows: 3,
-        })}
-
-        {field("최종 해결 방법", "실제로 문제를 해결한 방법을 단계적으로", values.solution, (v) => set("solution", v), {
-          id: "f-solution",
-          multiline: true,
-          rows: 4,
-          placeholder: "1) ... 2) ...",
-        })}
-
-        {field("주의사항", "다른 팀원이 같은 실수를 하지 않도록", values.warning, (v) => set("warning", v), {
-          id: "f-warning",
-          multiline: true,
-          rows: 2,
-        })}
-
-        <div>
-          <label htmlFor="f-tags" className="mb-1 block text-sm font-medium text-foreground">
-            태그
-          </label>
-          <p className="mb-1.5 text-xs text-muted">
-            Enter 또는 쉼표로 추가하세요. 검색과 분류에 사용됩니다.
-          </p>
-          <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-background px-3 py-2">
-            {values.tags.map((t) => (
-              <span
-                key={t}
-                className="inline-flex items-center gap-1 rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-secondary"
-              >
-                {t}
-                <button
-                  type="button"
-                  onClick={() => removeTag(t)}
-                  className="focus-ring rounded p-0.5 hover:text-danger"
-                  aria-label={`${t} 태그 제거`}
-                >
-                  <X className="h-3 w-3" strokeWidth={2.25} />
-                </button>
-              </span>
-            ))}
-            <input
-              id="f-tags"
-              type="text"
-              value={tagInput}
-              onChange={(e) => setTagInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === ",") {
-                  e.preventDefault();
-                  addTags(tagInput.split(/[, ]/));
-                } else if (e.key === "Backspace" && !tagInput && values.tags.length > 0) {
-                  removeTag(values.tags[values.tags.length - 1]);
-                }
-              }}
-              onBlur={() => {
-                if (tagInput.trim()) addTags(tagInput.split(/[, ]/));
-              }}
-              placeholder="태그 입력..."
-              className="min-w-[120px] flex-1 bg-transparent py-1 text-sm text-foreground placeholder:text-faint focus:outline-none"
-            />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-4">
+          <AiLogPanel
+            phase={phase}
+            important={values.important}
+            onImportantChange={(v) => set("important", v)}
+            onAnalyze={() => setPhase("loading")}
+            onDraft={handleDraft}
+          />
+          <div className="surface-card p-4">
+            <h3 className="text-sm font-semibold text-foreground">작성 가이드</h3>
+            <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-secondary">
+              <li>· 발생 상황</li>
+              <li>· 정확한 오류 메시지</li>
+              <li>· 시도한 방법</li>
+              <li>· 해결된 방법</li>
+              <li>· 주의사항</li>
+            </ul>
           </div>
         </div>
 
-        <div>
-          <label htmlFor="f-status" className="mb-1 block text-sm font-medium text-foreground">
-            해결 상태
-          </label>
-          <select
-            id="f-status"
-            value={values.status}
-            onChange={(e) => set("status", e.target.value as QuestionStatus)}
-            className="focus-ring w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground sm:w-48"
-          >
-            <option value="solved">해결됨</option>
-            <option value="review">검토 필요</option>
-            <option value="open">미해결</option>
-          </select>
-        </div>
+        <form onSubmit={handleSubmit} noValidate className="surface-card h-fit space-y-4 p-5">
+          {usedAi && (
+            <p className="rounded-md border border-accent/30 bg-accent-softer px-3 py-2 text-sm text-accent-strong">
+              AI가 생성한 초안입니다. 실제 해결 과정과 일치하는지 확인한 후 게시해 주세요.
+            </p>
+          )}
 
-        {submitError && (
-          <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{submitError}</p>
-        )}
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-muted" strokeWidth={1.75} />
+            <h3 className="text-sm font-semibold text-foreground">STEP 3 · 기록 확인</h3>
+          </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-          <Button type="button" variant="ghost" onClick={() => router.back()}>
-            취소
-          </Button>
-          <Button type="submit" loading={submitState === "submitting"}>
-            {submitState === "submitting"
-              ? mode === "edit"
-                ? "수정 중..."
-                : "등록 중..."
-              : mode === "edit"
-                ? "수정하기"
-                : "게시하기"}
-          </Button>
-        </div>
-      </form>
+          {field("제목", values.title, (v) => set("title", v), {
+            id: "f-title",
+            required: true,
+            placeholder: "예: Git 병합 충돌이 반복될 때 해결하는 방법",
+          })}
+          {field("문제 상황", values.problem, (v) => set("problem", v), {
+            id: "f-problem",
+            required: true,
+            multiline: true,
+            rows: 4,
+            placeholder: "무엇을 하려고 했고, 어떤 일이 벌어졌나요?",
+          })}
+          {field("출현 원인", values.cause, (v) => set("cause", v), {
+            id: "f-cause",
+            multiline: true,
+            rows: 3,
+            placeholder: "이 문제가 왜 발생했나요?",
+          })}
+          {field("최종 해결 방법", values.solution, (v) => set("solution", v), {
+            id: "f-solution",
+            multiline: true,
+            rows: 4,
+            placeholder: "1) ... 2) ...",
+          })}
+          {field("발생 환경", values.environment, (v) => set("environment", v), {
+            id: "f-env",
+            multiline: true,
+            rows: 2,
+            placeholder: "예: Next.js 16, Tailwind v4, Windows",
+          })}
+          {field("오류 메시지", values.errorMessage, (v) => set("errorMessage", v), {
+            id: "f-error",
+            multiline: true,
+            mono: true,
+            rows: 3,
+            placeholder: "ERROR: ...",
+          })}
+          {field("시도한 방법", values.attempts, (v) => set("attempts", v), {
+            id: "f-attempts",
+            multiline: true,
+            rows: 2,
+          })}
+          {field("주의사항", values.warning, (v) => set("warning", v), {
+            id: "f-warning",
+            multiline: true,
+            rows: 2,
+          })}
+          {field("한 줄 요약 (AI 요약 참고)", values.summary, (v) => set("summary", v), {
+            id: "f-summary",
+            rows: 2,
+          })}
 
-      <aside className="space-y-4 lg:pt-1">
-        <AiLogPanel onDraft={handleDraft} />
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <h3 className="text-sm font-semibold text-foreground">작성 가이드</h3>
-          <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-secondary">
-            <li>· 어떤 상황에서 발생했는가</li>
-            <li>· 정확한 오류 메시지</li>
-            <li>· 무엇을 시도했는가</li>
-            <li>· 실제로 해결된 방법</li>
-            <li>· 팀이 알아야 할 주의사항</li>
-          </ul>
-        </div>
-      </aside>
+          <div>
+            <label htmlFor="f-tags" className="mb-1 block text-sm font-medium text-foreground">
+              태그
+            </label>
+            <p className="mb-1.5 text-xs text-muted">Enter 또는 쉼표로 추가하세요.</p>
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2">
+              {values.tags.map((t) => (
+                <span
+                  key={t}
+                  className="inline-flex items-center gap-1 rounded-md bg-surface-muted px-2 py-0.5 text-xs font-medium text-secondary"
+                >
+                  {t}
+                  <button
+                    type="button"
+                    onClick={() => removeTag(t)}
+                    className="focus-ring rounded p-0.5 hover:text-danger"
+                    aria-label={`${t} 태그 제거`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <input
+                id="f-tags"
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === ",") {
+                    e.preventDefault();
+                    addTags(tagInput.split(/[, ]/));
+                  } else if (e.key === "Backspace" && !tagInput && values.tags.length > 0) {
+                    removeTag(values.tags[values.tags.length - 1]);
+                  }
+                }}
+                onBlur={() => {
+                  if (tagInput.trim()) addTags(tagInput.split(/[, ]/));
+                }}
+                placeholder="태그 입력..."
+                className="min-w-[120px] flex-1 bg-transparent py-1 text-sm text-foreground placeholder:text-faint focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="f-status" className="mb-1 block text-sm font-medium text-foreground">
+              해결 상태
+            </label>
+            <select
+              id="f-status"
+              value={values.status}
+              onChange={(e) => set("status", e.target.value as QuestionStatus)}
+              className="focus-ring input-base w-full px-3 py-2 text-sm sm:w-48"
+            >
+              <option value="solved">해결됨</option>
+              <option value="review">검토 필요</option>
+              <option value="open">미해결</option>
+            </select>
+          </div>
+
+          {submitError && (
+            <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{submitError}</p>
+          )}
+
+          <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+            <Button type="button" variant="ghost" onClick={() => router.back()}>
+              취소
+            </Button>
+            <Button type="submit" size="md" loading={submitState === "submitting"}>
+              {submitState === "submitting"
+                ? mode === "edit"
+                  ? "수정 중..."
+                  : "등록 중..."
+                : mode === "edit"
+                  ? "수정하기"
+                  : "게시하기"}
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

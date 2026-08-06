@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Answer, Profile, Project, ProjectMember, Question, Tag, User } from "@/lib/types";
+import { calculateKnowledgeScore } from "@/lib/services/ai.service";
 
 /**
  * 로컬 파일 기반 Mock 저장소
@@ -33,7 +34,7 @@ export const seedProfiles: Profile[] = [
   { id: "u6", name: "정아린", createdAt: daysAgo(60) },
 ];
 
-export const seedQuestions: Question[] = [
+const seedQuestionsBase: Omit<Question, "valueScore" | "important">[] = [
   {
     id: "q1",
     authorId: "u1",
@@ -287,6 +288,18 @@ export const seedQuestions: Question[] = [
     updatedAt: daysAgo(12),
   },
 ];
+
+/** 작성자가 직접 "중요"로 표시한 것으로 시연할 시드 질문 (주황 배지 데모용) */
+const SEED_IMPORTANT_IDS = new Set(["q2"]);
+
+export const seedQuestions: Question[] = seedQuestionsBase.map((q) => {
+  const important = SEED_IMPORTANT_IDS.has(q.id);
+  const raw = [q.problem, q.cause, q.solution, q.attempts, q.errorMessage, q.warning]
+    .filter(Boolean)
+    .join("\n");
+  const valueScore = calculateKnowledgeScore({ raw, important }).breakdown.total;
+  return { ...q, valueScore, important };
+});
 
 export const seedProjects: Project[] = [
   {

@@ -23,6 +23,10 @@ function SectionTitle({
   );
 }
 
+function Card({ children }: { children: React.ReactNode }) {
+  return <section className="surface-card p-4">{children}</section>;
+}
+
 async function getRepeatErrorTags(
   limit: number,
   projectId: string,
@@ -47,52 +51,52 @@ export default async function RightPanel({ projectId }: { projectId: string }) {
   ]);
 
   return (
-    <aside className="hidden w-[260px] shrink-0 space-y-6 pt-6 xl:block">
-      <section>
-        <SectionTitle icon={Flame}>인기 태그</SectionTitle>
-        <ul className="mt-3 space-y-2">
-          {popular.map((t) => (
-            <li key={t.name}>
-              <div>
+    <aside className="hidden w-64 shrink-0 xl:block">
+      <div className="sticky top-20 space-y-4">
+        <Card>
+          <SectionTitle icon={Flame}>인기 태그</SectionTitle>
+          <ul className="mt-3 space-y-2">
+            {popular.map((t) => (
+              <li key={t.name}>
                 <TagLabel name={t.name} count={t.count} projectId={projectId} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+              </li>
+            ))}
+          </ul>
+        </Card>
 
-      <section>
-        <SectionTitle icon={History}>최근 해결된 문제</SectionTitle>
-        <ul className="mt-3 space-y-3">
-          {recent.map((q) => (
-            <li key={q.id}>
-              <Link
-                href={`/projects/${projectId}/questions/${q.id}`}
-                className="focus-ring block leading-snug text-[13px] text-body transition-colors hover:text-accent"
-              >
-                <span className="line-clamp-2">{q.title}</span>
-              </Link>
-              <span className="mt-0.5 text-[11px] text-faint">
-                {formatRelativeTime(q.createdAt)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <Card>
+          <SectionTitle icon={History}>최근 해결된 문제</SectionTitle>
+          <ul className="mt-2 space-y-3">
+            {recent.map((q) => (
+              <li key={q.id}>
+                <Link
+                  href={`/projects/${projectId}/questions/${q.id}`}
+                  className="focus-ring block leading-snug text-[13px] text-body transition-colors hover:text-accent"
+                >
+                  <span className="line-clamp-2">{q.title}</span>
+                </Link>
+                <span className="mt-0.5 block text-[11px] text-faint">
+                  {formatRelativeTime(q.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
 
-      <section>
-        <SectionTitle icon={Repeat}>반복 발생한 오류</SectionTitle>
-        <p className="mt-1 text-xs text-secondary">
-          해결 기록에 여러 번 등장한 태그는 팀이 반복해서 겪는 문제일 가능성이 높습니다.
-        </p>
-        <ul className="mt-3 space-y-2">
-          {repeatErrors.map((t) => (
-            <li key={t.name}>
-              <TagLabel name={t.name} count={t.count} projectId={projectId} />
-            </li>
-          ))}
-        </ul>
-      </section>
+        <Card>
+          <SectionTitle icon={Repeat}>반복 발생한 오류</SectionTitle>
+          <p className="mt-1 text-xs text-secondary">
+            해결 기록에 여러 번 등장한 태그는 팀이 반복해서 겪는 문제일 가능성이 높습니다.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {repeatErrors.map((t) => (
+              <li key={t.name}>
+                <TagLabel name={t.name} count={t.count} projectId={projectId} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
     </aside>
   );
 }

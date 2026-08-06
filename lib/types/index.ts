@@ -58,6 +58,8 @@ export interface Question {
   createdAt: string;
   updatedAt: string;
   projectId?: string;
+  valueScore: number;
+  important: boolean;
 }
 
 export interface Answer {
@@ -93,4 +95,6 @@ export interface QuestionListItem {
   authorId: string;
   createdByAi: boolean;
   createdAt: string;
+  valueScore: number;
+  important: boolean;
 }
