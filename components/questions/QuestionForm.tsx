@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, CheckCircle2, FileText } from "lucide-react";
 import type { QuestionStatus } from "@/lib/types";
-import type { AiDraftResponse } from "@/lib/types/ai";
+import type { AiAnalyzeInput, AiDraftResponse } from "@/lib/types/ai";
 import Button from "@/components/common/Button";
 
 interface FormValues {
@@ -42,9 +42,14 @@ type AiPhase = "idle" | "loading" | "done" | "error";
 function Stepper({ phase }: { phase: AiPhase }) {
   const steps = [
     { label: "로그 입력", done: phase === "done", active: phase === "idle" },
-    { label: "AI 분석", done: phase === "done", active: phase === "loading" || phase === "done" || phase === "error" },
+    {
+      label: "AI 분석",
+      done: phase === "done",
+      active: phase === "loading" || phase === "done" || phase === "error",
+    },
     { label: "기록 확인", done: false, active: true },
   ];
+
   return (
     <ol className="flex items-center gap-2" aria-label="작성 단계">
       {steps.map((s, i) => (
@@ -76,38 +81,44 @@ function AiLogPanel({
   phase,
   important,
   onImportantChange,
-  onAnalyze,
+  onPhaseChange,
   onDraft,
 }: {
   phase: AiPhase;
   important: boolean;
   onImportantChange: (v: boolean) => void;
-  onAnalyze: () => void;
+  onPhaseChange: (phase: AiPhase) => void;
   onDraft: (result: AiDraftResponse) => void;
 }) {
-  const [raw, setRaw] = useState("");
+  const [log, setLog] = useState("");
   const [result, setResult] = useState<AiDraftResponse | null>(null);
   const [error, setError] = useState("");
 
   async function analyze() {
-    if (!raw.trim() || phase === "loading") return;
+    if (!log.trim() || phase === "loading") return;
     setError("");
-    onAnalyze();
+    onPhaseChange("loading");
+
     try {
       const res = await fetch("/api/ai/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ raw, important }),
+        body: JSON.stringify({ log, important } satisfies AiAnalyzeInput),
       });
       const data = await res.json();
+
       if (!res.ok) {
         setError(data.error ?? "AI 분석에 실패했습니다.");
+        onPhaseChange("error");
         return;
       }
+
       setResult(data);
+      onPhaseChange("done");
       onDraft(data);
     } catch {
       setError("AI 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+      onPhaseChange("error");
     }
   }
 
@@ -133,8 +144,8 @@ function AiLogPanel({
           </label>
           <textarea
             id="ai-raw"
-            value={raw}
-            onChange={(e) => setRaw(e.target.value)}
+            value={log}
+            onChange={(e) => setLog(e.target.value)}
             rows={9}
             placeholder={
               "예시)\nGit 브랜치 병합 충돌이 계속 났습니다.\nmain과 develop에서 같은 파일을 고쳤습니다.\nERROR: CONFLICT (content): Merge conflict in lib/ai/service.ts\n\n결국 git merge를 로컬에서 하고 VSCode로 충돌을 정리했습니다. 재시작하니 잘 됐습니다."
@@ -153,7 +164,7 @@ function AiLogPanel({
             />
             중요한 기록으로 표시
           </label>
-          <Button onClick={analyze} disabled={!raw.trim()} loading={phase === "loading"}>
+          <Button onClick={analyze} disabled={!log.trim() || phase === "loading"} loading={phase === "loading"}>
             {phase === "loading" ? "분석 중..." : "Analyze with AI"}
           </Button>
         </div>
@@ -170,9 +181,7 @@ function AiLogPanel({
         </div>
 
         {phase === "idle" && (
-          <p className="mt-3 text-sm text-muted">
-            가치 점수와 구조화된 초안이 생성됩니다.
-          </p>
+          <p className="mt-3 text-sm text-muted">가치 점수와 구조화된 초안이 생성됩니다.</p>
         )}
 
         {phase === "error" && result === null && (
@@ -337,6 +346,7 @@ export default function QuestionForm({
     setPhase("done");
     const d = result.draft;
     if (!d) return;
+
     setUsedAi(true);
     setValues((v) => ({
       ...v,
@@ -369,6 +379,7 @@ export default function QuestionForm({
       setSubmitState("error");
       return;
     }
+
     setSubmitState("submitting");
     setSubmitError("");
 
@@ -426,7 +437,7 @@ export default function QuestionForm({
             phase={phase}
             important={values.important}
             onImportantChange={(v) => set("important", v)}
-            onAnalyze={() => setPhase("loading")}
+            onPhaseChange={setPhase}
             onDraft={handleDraft}
           />
           <div className="surface-card p-4">

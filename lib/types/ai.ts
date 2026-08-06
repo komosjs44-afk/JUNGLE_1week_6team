@@ -1,3 +1,8 @@
+export interface AiAnalyzeInput {
+  log: string;
+  important: boolean;
+}
+
 export type DraftDecision = "create" | "suggest" | "skip";
 
 export interface ScoreBreakdown {

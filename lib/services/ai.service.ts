@@ -1,79 +1,184 @@
+import { analyzeDevelopmentLogWithGemini } from "@/lib/ai/gemini.client";
+import type { AiEngineResult } from "@/lib/ai/types";
 import type {
-  AiAnalysis,
+  AiAnalyzeInput,
   AiDraftResponse,
+  DraftDecision,
   KnowledgeDraft,
   ScoreBreakdown,
   ScoreReason,
 } from "@/lib/types/ai";
 
+/** 로컬(동기) 점수 계산이 사용하는 입력 타입 */
 export interface DevelopmentLogInput {
   raw: string;
-  important: boolean;
+  important?: boolean;
 }
 
 const COMMON_ISSUE_KEYWORDS = [
-  "supabase", "rls", "auth", "git", "merge", "conflict", "npm", "package",
-  "build", "deploy", "env", "environment", "next", "tailwind", "eslint",
-  "type", "error", "import", "논", "협업", "충돌", "배포", "환경변수",
-  "버전", "의존성",
+  "eslint",
+  "typescript",
+  "next.js",
+  "tailwind",
+  "supabase",
+  "docker",
+  "build",
+  "몫",
+  "import",
+  "dependency",
+  "conflict",
+  "충돌",
+  "권한",
+  "auth",
+  "인증",
+  "env",
+  "환경변수",
+  "timeout",
+  "타임아웃",
 ];
 
 /**
- * 기록 가치 점수 계산 (고정 가중치)
- * AI는 '최종 점수'를 임의로 결정하지 않고, 각 항목 점수와 이유만 산출한다.
- * 합산은 서비스 계층의 고정 함수가 수행한다.
+ * 동기식 지식 가치 점수 계산기.
+ *
+ * Gemini 분석을 건너뛰고 직접 입력만 해도 점수가 필요할 때 사용한다
+ * (게시글 제출 시점 재계산, Mock 시드 등). important는 점수에 포함하지
+ * 않는다 — 작성자의 중요 표시는 배지 등 UI 용도로만 사용한다.
+ *
+ * 평가 항목 (총 100점):
+ * - 재사용성: 0~30
+ * - 문제 복잡도: 0~25
+ * - 팀 공통성: 0~20
+ * - 해결 검증: 0~15
+ * - 기록 완성도: 0~10
  */
 export function calculateKnowledgeScore(
   input: DevelopmentLogInput,
 ): { breakdown: ScoreBreakdown; reasons: ScoreReason[] } {
   const text = input.raw.toLowerCase();
 
-  const hasSolution = /해결|고침|했더니|억지|진행|fix|solved|tersedia|통과|됐|되었|해결책/
-    .test(text);
-  const hasError = /error|오류|에러|cannot|undefined|conflict|fail|없었|안 됨/.test(text);
-  const hasSteps = /1\)|2\)|3\)|4\)|5\)|순서|단계|1\.|2\.|3\./.test(text);
+  const hasSolution =
+    /해결|고쳤|패치|진행|완료|교체|수정|통과|됐다|됐어|fix|solved|resolved|작동|해결책/.test(text);
+  const hasError =
+    /error|오류|에러|cannot|undefined|conflict|failed|permission|에러났|뻗|cannot resolve/.test(text);
+  const hasSteps = /1\)|2\)|3\)|4\)|5\)|단계|1\.|2\.|3\./.test(text);
   const hasDetail = text.length > 120;
 
-  const importantScore = input.important ? 20 : 0;
-
   let reusability = 0;
-  if (hasSolution && hasSteps) reusability = 25;
-  else if (hasSolution && hasDetail) reusability = 18;
-  else if (hasSolution) reusability = 12;
+  if (hasSolution && hasSteps) reusability = 30;
+  else if (hasSolution && hasDetail) reusability = 22;
+  else if (hasSolution) reusability = 14;
+  else if (hasDetail) reusability = 6;
 
   let complexity = 0;
-  if (hasError && hasDetail) complexity = 20;
-  else if (hasError) complexity = 14;
-  else if (hasDetail) complexity = 10;
+  if (hasError && hasSteps && hasDetail) complexity = 25;
+  else if (hasError && hasDetail) complexity = 19;
+  else if (hasError) complexity = 12;
+  else if (hasDetail) complexity = 8;
 
   let commonIssue = 0;
   const hits = COMMON_ISSUE_KEYWORDS.filter((k) => text.includes(k)).length;
-  commonIssue = Math.min(15, hits * 3);
+  commonIssue = Math.min(20, hits * 4);
 
   let verification = 0;
-  if (hasError && hasSolution && /확인|확인했다|성공|됐다|되었다|재시작|다시/.test(text)) {
+  if (hasError && hasSolution && /확인|검증|테스트|성공|정상|재시작|통과|pass|listen/.test(text)) {
+    verification = 15;
+  } else if (hasSolution && /확인|빌드|성공|pass/.test(text)) {
     verification = 10;
   } else if (hasSolution) {
     verification = 5;
   }
 
-  let novelty = 0;
-  if (hits >= 3) novelty = 6;
-  else if (hits >= 1) novelty = 10;
-  else novelty = 5;
+  let completion = 0;
+  if (hasDetail && hasSteps && hasSolution) completion = 10;
+  else if (hasSteps && hasSolution) completion = 7;
+  else if (hasDetail) completion = 4;
 
   const breakdown: ScoreBreakdown = {
-    important: importantScore,
+    important: 0,
+    reusability,
+    complexity,
+    commonIssue,
+    verification,
+    novelty: completion,
+    total: reusability + complexity + commonIssue + verification + completion,
+  };
+
+  const reasons: ScoreReason[] = [
+    {
+      key: "important",
+      reason: "중요 표시는 점수에 포함하지 않습니다.",
+    },
+    {
+      key: "reusability",
+      reason: hasSolution
+        ? hasSteps
+          ? "문제와 해결 단계가 구체적이라 재사용이 쉽습니다."
+          : hasDetail
+            ? "해결 방법이 있지만 단계가 부족합니다."
+            : "해결 방법이 있으나 세부 내용이 부족합니다."
+        : "명확한 해결 방법이 보이지 않습니다.",
+    },
+    {
+      key: "complexity",
+      reason: hasError
+        ? hasSteps && hasDetail
+          ? "오류 메시지와 시도 단계가 많아 복잡도가 높습니다."
+          : "오류 메시지가 확인되지만 단계가 부족합니다."
+        : "오류 메시지가 확인되지 않아 복잡도를 낮게 평가했습니다.",
+    },
+    {
+      key: "commonIssue",
+      reason: `팀 공통 이슈 키워드 ${hits}개 감지.`,
+    },
+    {
+      key: "verification",
+      reason: verification >= 10
+        ? "해결 후 검증 과정이 기록되어 있습니다."
+        : verification > 0
+          ? "해결 과정이 있으나 검증 기록이 부족합니다."
+          : "해결 검증 기록이 확인되지 않습니다.",
+    },
+    {
+      key: "novelty",
+      reason: completion >= 7
+        ? "환경과 단계가 함께 기록되어 완성도가 높습니다."
+        : "기록 완성도가 낮아 상세 내용을 권장합니다.",
+    },
+  ];
+
+  return { breakdown, reasons };
+}
+
+function calculateScore(
+  result: AiEngineResult,
+): ScoreBreakdown {
+  const reusability = result.reuseScore;
+  const complexity = result.complexityScore;
+  const commonIssue = result.commonIssueScore;
+  const verification = result.verificationScore;
+  const novelty = result.noveltyScore;
+
+  return {
+    important: 0,
     reusability,
     complexity,
     commonIssue,
     verification,
     novelty,
     total:
-      importantScore + reusability + complexity + commonIssue + verification + novelty,
+      reusability +
+      complexity +
+      commonIssue +
+      verification +
+      novelty,
   };
+}
 
-  const reasons: ScoreReason[] = [
+function buildScoreReasons(
+  input: AiAnalyzeInput,
+  result: AiEngineResult,
+): ScoreReason[] {
+  return [
     {
       key: "important",
       reason: input.important
@@ -82,135 +187,80 @@ export function calculateKnowledgeScore(
     },
     {
       key: "reusability",
-      reason: hasSolution
-        ? "구체적인 해결 과정과 단계가 있어 재사용 가능성이 높습니다."
-        : "명확한 해결 방법이 보이지 않아 재사용성이 낮습니다.",
+      reason: result.scoreReasons.reuse,
     },
     {
       key: "complexity",
-      reason: hasError
-        ? "전형적인 원인이 아닌 오류가 포함되어 있어 복잡도가 있습니다."
-        : "단순한 상황으로 보입니다.",
+      reason: result.scoreReasons.complexity,
     },
     {
       key: "commonIssue",
-      reason: hits > 0
-        ? `팀이 자주 겪는 공통 문제 키워드(${hits}개)와 일치합니다.`
-        : "공통 문제 키워드와의 일치가 낮습니다.",
+      reason: result.scoreReasons.commonIssue,
     },
     {
       key: "verification",
-      reason: hasSolution
-        ? "재시도/성공 확인 단서가 있어 검증 수준이 있습니다."
-        : "검증 단서가 부족합니다.",
+      reason: result.scoreReasons.verification,
     },
     {
       key: "novelty",
-      reason: hits >= 3
-        ? "이미 많이 다뤄진 주제 내용이 많아 차별성이 낮습니다."
-        : "다른 기록과 차별되는 부분이 있습니다.",
+      reason: result.scoreReasons.novelty,
     },
   ];
-
-  return { breakdown, reasons };
 }
 
-export function decideDraftAction(
-  input: DevelopmentLogInput,
+function decideDraftAction(
+  resolved: boolean,
   total: number,
-): { resolved: boolean; decision: AiAnalysis["decision"] } {
-  const resolved =
-    input.important ||
-    /해결|고침|됐다|되었다|되더라|fix|solved|성공/.test(input.raw.toLowerCase());
-
-  let decision: AiAnalysis["decision"];
-  if (!resolved) {
-    decision = "skip";
-  } else if (total >= 70) {
-    decision = "create";
-  } else if (total >= 50) {
-    decision = "suggest";
-  } else {
-    decision = "skip";
-  }
-  return { resolved, decision };
+): DraftDecision {
+  if (!resolved) return "skip";
+  if (total >= 70) return "create";
+  if (total >= 50) return "suggest";
+  return "skip";
 }
 
-function extractTags(raw: string): string[] {
-  const pool = [
-    "git", "supabase", "nextjs", "typescript", "env", "npm",
-    "tailwind", "deploy", "auth", "rls", "build", "eslint",
-  ];
-  const tags = pool.filter((t) => raw.toLowerCase().includes(t));
-  if (tags.length === 0) tags.push("troubleshooting");
-  return [...new Set(tags)];
-}
-
-function line(text: string): string {
-  return text.trim();
+function buildDraft(result: AiEngineResult): KnowledgeDraft {
+  return {
+    title: result.title,
+    summary: result.summary,
+    problem: result.problem,
+    environment: result.environment,
+    errorMessage: result.errorMessage,
+    cause: result.cause,
+    attempts: result.attempts,
+    solution: result.solution,
+    warning: result.warning,
+    tags: [...new Set(result.tags.map((tag) => tag.trim().toLowerCase()))]
+      .filter(Boolean)
+      .slice(0, 5),
+    status: "solved",
+  };
 }
 
 /**
- * AI 초안 생성 (Mock).
- * 실제 AI API(팀원 feature/ai-similarity)가 완성되면 이 함수 본문만 교체한다.
- * 반환 타입과 구조는 그대로 유지해야 한다.
+ * Gemini는 해결 여부, 항목별 평가와 게시글 초안을 생성한다.
+ * 사용자 중요 점수, 총점과 Create/Suggest/Skip 판정은 서버가 계산한다.
  */
-export function generateKnowledgeDraft(input: DevelopmentLogInput): {
-  analysis: AiAnalysis;
-  draft: KnowledgeDraft | null;
-} {
-  const { breakdown, reasons } = calculateKnowledgeScore(input);
-  const { resolved, decision } = decideDraftAction(input, breakdown.total);
-  const tags = extractTags(input.raw);
+export async function analyzeDevelopmentLog(
+  input: AiAnalyzeInput,
+): Promise<AiDraftResponse> {
+  const result = await analyzeDevelopmentLogWithGemini(input.log);
+  const score = calculateScore(result);
+  const decision = decideDraftAction(result.resolved, score.total);
+  const tags = [...new Set(result.tags.map((tag) => tag.trim().toLowerCase()))]
+    .filter(Boolean)
+    .slice(0, 5);
 
-  const analysis: AiAnalysis = {
-    resolved,
-    score: breakdown,
-    reasons,
-    decision,
-    tags,
+  return {
+    analysis: {
+      resolved: result.resolved,
+      score,
+      reasons: buildScoreReasons(input, result),
+      decision,
+      tags,
+    },
+    draft:
+      result.resolved && decision !== "skip"
+        ? buildDraft(result)
+        : null,
   };
-
-  // 점수/해결 여부와 관계없이 AI 초안은 항상 생성한다. 최종 게시 여부는
-  // 사용자가 STEP 3에서 검토 후 결정한다 (점수는 권장 문구로만 안내).
-  const lines = input.raw
-    .split(/\n+/)
-    .map(line)
-    .filter(Boolean);
-
-  const problemLine = lines.find((l) => /문제|에러|error|안 됨|안돼/.test(l)) ?? lines[0] ?? "";
-  const errorLine = lines.find((l) => /error|오류|에러|cannot|undefined|conflict/.test(l)) ?? "";
-  const solutionLine =
-    lines.find((l) => /해결|고쳤|fiks|fix|했더니|교체|삭제|설치/.test(l)) ?? "";
-
-  const draft: KnowledgeDraft = {
-    title:
-      problemLine
-        .replace(/^[#>\-*\s]+/, "")
-        .slice(0, 50) || "개발 중 발생한 오류와 해결 기록",
-    summary: `${problemLine.slice(0, 60)} — 해결 과정을 정리한 기록입니다.`,
-    problem: problemLine,
-    environment: "",
-    errorMessage: errorLine,
-    cause: "",
-    attempts: "",
-    solution: solutionLine,
-    warning: "",
-    tags,
-    status: "solved",
-  };
-
-  return { analysis, draft };
-}
-
-export function analyzeDevelopmentLog(
-  input: DevelopmentLogInput,
-): AiDraftResponse {
-  /*
-   * 실제 AI API 호출 지점(Mock 대체 위치):
-   * const response = await fetch(process.env.AI_API_URL, {...});
-   * 아래의 generateKnowledgeDraft를 실제 응답으로 대체한다.
-   * response 검증(타입/범위/필수필드)은 이 함수에서 수행한다.
-   */
-  return generateKnowledgeDraft(input);
 }
