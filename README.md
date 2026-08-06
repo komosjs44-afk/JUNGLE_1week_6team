@@ -64,7 +64,8 @@ components/
   layout/  questions/  answers/  auth/  ai/  common/
 lib/
   mock/db.ts               # 파일 기반 Mock 저장소 (시드 데이터)
-  repositories/            # 데이터 접근 (Supabase로 교체 지점)
+  supabase/                # Supabase 클라이언트 (config / server / client)
+  repositories/            # 데이터 접근 (Mock/Supabase 이중 모드)
   services/                # 비즈니스 로직 + AI 서비스
   types/                   # 공통 타입
   utils/
@@ -72,13 +73,21 @@ lib/
 
 ## Mock → Supabase 전환 방법
 
-현재는 `lib/repositories/*`가 파일 기반 Mock을 읽습니다. 실제 Supabase로 전환 시:
+앱은 **이중 모드(자동 폴백)**로 동작합니다.
+`NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`가 설정되어 있으면 실제
+Supabase를, 없으면 파일 기반 Mock 저장소(`.data/mock-db.json`)를 자동으로 사용합니다.
+코드 수정 없이 환경변수만으로 전환됩니다.
 
-1. `.env.local`에 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` 입력.
+1. `.env.local`에 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` 입력
+   (anon key만 사용, service_role key는 브라우저에 노출 금지).
 2. `supabase/schema.sql`을 Supabase SQL Editor에서 실행(테이블 + RLS + 가입 트리거).
-3. `lib/repositories/questions.repository.ts`, `answers.repository.ts`의 함수 본문을 Supabase 쿼리로 교체.
-   - 클라이언트 인증은 `lib/services/session.ts`를 `createServerClient` + 쿠키 기반으로 교체.
-   - `lib/services/auth.service.ts`는 Supabase Auth + 트리거로 대체 가능.
+3. Supabase 대시보드에서 **Authentication → Sign In / Up → Email → Disable email
+   confirmations** 설정 (가입 즉시 로그인 흐름 유지).
+4. `npm run build` 후 실행. 인증/질문/답변/태그가 Supabase에 저장됩니다.
+
+전환 시 변경 계층: `lib/supabase/{config,server,client}.ts`,
+`lib/services/{session,auth,questions,answers,tags,profiles}.service.ts`,
+`lib/repositories/{questions,answers}.repository.ts`
 
 ## Mock → 실제 AI API 교체 방법
 

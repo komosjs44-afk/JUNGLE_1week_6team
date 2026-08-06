@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const answer = submitAnswer({
+    const answer = await submitAnswer({
       questionId: body.questionId,
       authorId: user.id,
       content: body.content ?? "",

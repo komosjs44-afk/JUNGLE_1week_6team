@@ -14,7 +14,7 @@ export default async function EditQuestionPage({
   const user = await getServerUser();
   if (!user) redirect("/login");
 
-  const question = getQuestionSummaryById(id);
+  const question = await getQuestionSummaryById(id);
   if (!question) notFound();
   if (question.authorId !== user.id) {
     redirect(`/questions/${id}`);

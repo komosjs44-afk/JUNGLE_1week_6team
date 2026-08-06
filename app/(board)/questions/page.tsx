@@ -36,7 +36,7 @@ export default async function QuestionsPage({
   const tag = (sp.tag ?? "").trim() || undefined;
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
 
-  const { items, total } = getQuestionList({ search: q, sort, status, tag, page });
+  const { items, total } = await getQuestionList({ search: q, sort, status, tag, page });
 
   function buildHref(p: number) {
     const params = new URLSearchParams();

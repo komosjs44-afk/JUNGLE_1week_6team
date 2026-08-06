@@ -19,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const q = getQuestionSummaryById(id);
+  const q = await getQuestionSummaryById(id);
   return { title: q?.title ?? "질문을 찾을 수 없음" };
 }
 
@@ -72,7 +72,7 @@ export default async function QuestionDetailPage({
 }) {
   const { id } = await params;
   const viewer = await getServerUser();
-  const data = getQuestionDetailData(id);
+  const data = await getQuestionDetailData(id);
 
   if (!data) notFound();
 

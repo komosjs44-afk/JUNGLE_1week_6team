@@ -9,7 +9,7 @@ export default async function HomePage() {
   const user = await getServerUser();
   if (user) redirect("/questions");
 
-  const { items } = getQuestionList({ sort: "newest", status: "all", page: 1 });
+  const { items } = await getQuestionList({ sort: "newest", status: "all", page: 1 });
 
   return (
     <div className="space-y-8">

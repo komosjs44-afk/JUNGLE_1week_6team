@@ -499,7 +499,7 @@ export function seedUsers(): User[] {
   ];
 }
 
-const TAG_DESCRIPTIONS: Record<string, string> = {
+export const TAG_DESCRIPTIONS: Record<string, string> = {
   git: "버전 관리와 협업 흐름",
   "branch-merge": "브랜치 전략과 병합 충돌",
   conflict: "머지 컨플릭트 해결",

@@ -2,8 +2,8 @@
 -- 개발로그 (팀 개발 지식 아카이브) — Supabase 스키마 (참고용)
 --
 -- 현재 앱은 기본적으로 파일 기반 Mock 저장소로 동작합니다.
--- 이 SQL은 실제 Supabase 연결로 전환할 때 적용하면 됩니다.
--- repository(questions/answers) 계층을 Supabase 쿼리로 교체하는 것을 기준으로 작성했습니다.
+-- 실제 Supabase 연결로 전환할 때 이 SQL을 SQL Editor에서 1회 실행하면 됩니다.
+-- repository(questions/answers) 계층의 Supabase 쿼리 컬럼과 정확히 일치합니다.
 -- ============================================================
 
 -- 사용자 프로필 (auth.users 와 1:1)
@@ -14,7 +14,7 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
--- 질문/해결 기록
+-- 질문/해결 기록 (태그는 tags text[] 로 저장)
 create table if not exists public.questions (
   id uuid primary key default gen_random_uuid(),
   author_id uuid not null references public.profiles(id) on delete cascade,
@@ -30,6 +30,7 @@ create table if not exists public.questions (
   content text,
   status text not null default 'solved' check (status in ('solved','open','review')),
   view_count int not null default 0,
+  tags text[] not null default '{}',
   created_by_ai boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -47,22 +48,7 @@ create table if not exists public.answers (
   updated_at timestamptz not null default now()
 );
 
--- 태그
-create table if not exists public.tags (
-  id uuid primary key default gen_random_uuid(),
-  name text not null unique,
-  description text,
-  created_at timestamptz not null default now()
-);
-
--- 질문-태그 다대다
-create table if not exists public.question_tags (
-  question_id uuid not null references public.questions(id) on delete cascade,
-  tag_id uuid not null references public.tags(id) on delete cascade,
-  primary key (question_id, tag_id)
-);
-
--- AI 기록 분석 결과 MOCK 연결 없이도 저장 가능
+-- AI 기록 분석 (요청 시 저장)
 create table if not exists public.knowledge_analyses (
   id uuid primary key default gen_random_uuid(),
   question_id uuid references public.questions(id) on delete set null,
@@ -82,6 +68,7 @@ create table if not exists public.knowledge_analyses (
 
 create index if not exists idx_questions_status on public.questions(status);
 create index if not exists idx_questions_created on public.questions(created_at desc);
+create index if not exists idx_questions_tags on public.questions using gin(tags);
 create index if not exists idx_answers_question on public.answers(question_id);
 
 -- ============================================================
@@ -90,13 +77,13 @@ create index if not exists idx_answers_question on public.answers(question_id);
 alter table public.profiles enable row level security;
 alter table public.questions enable row level security;
 alter table public.answers enable row level security;
-alter table public.tags enable row level security;
-alter table public.question_tags enable row level security;
 alter table public.knowledge_analyses enable row level security;
 
 -- profiles: 본인만 수정, 읽기는 인증 사용자 모두
 create policy "profiles_read" on public.profiles
   for select using (auth.role() = 'authenticated');
+create policy "profiles_insert_own" on public.profiles
+  for insert with check (auth.uid() = id);
 create policy "profiles_update_own" on public.profiles
   for update using (auth.uid() = id);
 
@@ -120,19 +107,11 @@ create policy "answers_update_own" on public.answers
 create policy "answers_delete_own" on public.answers
   for delete using (auth.uid() = author_id);
 
--- tags / question_tags: 인증 사용자 읽기, 서버(작성)는 인증 사용자 가능
-create policy "tags_select" on public.tags
-  for select using (auth.role() = 'authenticated');
-create policy "question_tags_select" on public.question_tags
-  for select using (auth.role() = 'authenticated');
-create policy "question_tags_insert" on public.question_tags
-  for insert with check (auth.role() = 'authenticated');
-
 -- knowledge_analyses: 인증 사용자 읽기
 create policy "analyses_select" on public.knowledge_analyses
   for select using (auth.role() = 'authenticated');
 
--- 가입 시 프로필 자동 생성 트리거
+-- 가입 시 프로필 자동 생성 트리거 (클라이언트 upsert 보다 우선 적용)
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql security definer set search_path = public

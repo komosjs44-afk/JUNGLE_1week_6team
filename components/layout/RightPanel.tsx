@@ -22,8 +22,9 @@ function SectionTitle({
   );
 }
 
-function getRepeatErrorTags(limit: number): { name: string; count: number }[] {
-  const solved = getAllQuestionsRaw().filter((q) => q.status === "solved");
+async function getRepeatErrorTags(limit: number): Promise<{ name: string; count: number }[]> {
+  const all = await getAllQuestionsRaw();
+  const solved = all.filter((q) => q.status === "solved");
   const map = new Map<string, number>();
   for (const q of solved) {
     for (const t of q.tags) map.set(t, (map.get(t) ?? 0) + 1);
@@ -34,10 +35,12 @@ function getRepeatErrorTags(limit: number): { name: string; count: number }[] {
     .slice(0, limit);
 }
 
-export default function RightPanel() {
-  const popular = getPopularTags(8);
-  const recent = getSolvedRecent(5);
-  const repeatErrors = getRepeatErrorTags(4);
+export default async function RightPanel() {
+  const [popular, recent, repeatErrors] = await Promise.all([
+    getPopularTags(8),
+    getSolvedRecent(5),
+    getRepeatErrorTags(4),
+  ]);
 
   return (
     <aside className="hidden w-[260px] shrink-0 space-y-6 pt-6 xl:block">

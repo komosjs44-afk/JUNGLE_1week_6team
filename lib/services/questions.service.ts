@@ -1,4 +1,3 @@
-import { findProfile } from "@/lib/mock/db";
 import {
   createQuestion,
   deleteQuestion,
@@ -9,6 +8,7 @@ import {
 } from "@/lib/repositories/questions.repository";
 import type { Question, QuestionFilters } from "@/lib/types";
 import { getAnswersByQuestion } from "@/lib/services/answers.service";
+import { resolveProfileName, resolveProfileNames } from "@/lib/services/profiles.service";
 
 export interface QuestionListRow {
   id: string;
@@ -23,41 +23,44 @@ export interface QuestionListRow {
   createdAt: string;
 }
 
-export function getQuestionList(filters: QuestionFilters): {
+export async function getQuestionList(filters: QuestionFilters): Promise<{
   items: QuestionListRow[];
   total: number;
-} {
-  const { items, total } = listQuestions(filters);
+}> {
+  const { items, total } = await listQuestions(filters);
+  const names = await resolveProfileNames(items.map((row) => row.authorId));
   return {
     items: items.map((row) => ({
       ...row,
-      authorName: findProfile(row.authorId)?.name ?? "알 수 없음",
+      authorName: names.get(row.authorId) ?? "알 수 없음",
     })),
     total,
   };
 }
 
-export function getQuestionSummaryById(id: string): Question | null {
+export async function getQuestionSummaryById(id: string): Promise<Question | null> {
   return getQuestionById(id);
 }
 
-export function getQuestionDetailData(id: string): {
+export async function getQuestionDetailData(id: string): Promise<{
   question: Question;
   author: { name: string } | null;
-  answers: ReturnType<typeof getAnswersByQuestion>;
-} | null {
-  const question = getQuestionById(id);
+  answers: Awaited<ReturnType<typeof getAnswersByQuestion>>;
+} | null> {
+  const question = await getQuestionById(id);
   if (!question) return null;
-  incrementView(id);
-  const author = findProfile(question.authorId) ?? null;
-  const answers = getAnswersByQuestion(id);
+  await incrementView(id);
+  const [author, answers] = await Promise.all([
+    resolveProfileName(question.authorId).then((name) => ({ name })),
+    getAnswersByQuestion(id),
+  ]);
   return { question, author, answers };
 }
 
-export function createQuestionFromForm(input: NewQuestionInput): Question {
+export async function createQuestionFromForm(input: NewQuestionInput): Promise<Question> {
   return createQuestion(input);
 }
 
-export function removeQuestion(id: string): boolean {
+export async function removeQuestion(id: string): Promise<boolean> {
   return deleteQuestion(id);
 }

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { getTags } from "@/lib/mock/db";
+import { getTagsOverview } from "@/lib/services/tags.service";
 import { formatRelativeTime } from "@/lib/utils/format";
 
 export const metadata = { title: "태그" };
 
 export default async function TagsPage() {
-  const tags = getTags();
+  const tags = await getTagsOverview();
 
   return (
     <div className="space-y-5">

@@ -1,4 +1,3 @@
-import { findProfile } from "@/lib/mock/db";
 import {
   acceptAnswer,
   createAnswer,
@@ -6,25 +5,28 @@ import {
   type NewAnswerInput,
 } from "@/lib/repositories/answers.repository";
 import type { Answer } from "@/lib/types";
+import { resolveProfileNames } from "@/lib/services/profiles.service";
 
 export interface AnswerRow extends Answer {
   authorName: string;
 }
 
-export function getAnswersByQuestion(questionId: string): AnswerRow[] {
-  return listAnswersByQuestion(questionId).map((a) => ({
+export async function getAnswersByQuestion(questionId: string): Promise<AnswerRow[]> {
+  const answers = await listAnswersByQuestion(questionId);
+  const names = await resolveProfileNames(answers.map((a) => a.authorId));
+  return answers.map((a) => ({
     ...a,
-    authorName: findProfile(a.authorId)?.name ?? "알 수 없음",
+    authorName: names.get(a.authorId) ?? "알 수 없음",
   }));
 }
 
-export function submitAnswer(input: NewAnswerInput): Answer {
+export async function submitAnswer(input: NewAnswerInput): Promise<Answer> {
   if (!input.content.trim()) {
     throw new Error("답변 내용을 입력해 주세요.");
   }
   return createAnswer(input);
 }
 
-export function markAsAccepted(answerId: string, questionId: string): boolean {
+export async function markAsAccepted(answerId: string, questionId: string): Promise<boolean> {
   return acceptAnswer(answerId, questionId);
 }

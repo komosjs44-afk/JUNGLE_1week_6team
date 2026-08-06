@@ -18,7 +18,7 @@ export async function PATCH(
     return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
 
-  const question = getQuestionSummaryById(id);
+  const question = await getQuestionSummaryById(id);
   if (!question) {
     return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
   }
@@ -63,7 +63,7 @@ export async function PATCH(
     createdByAi: Boolean(body.createdByAi),
   };
 
-  const updated = updateQuestion(id, patch);
+  const updated = await updateQuestion(id, patch);
   revalidatePath(`/questions/${id}`);
   revalidatePath("/questions");
   return NextResponse.json({ question: updated });
@@ -79,7 +79,7 @@ export async function DELETE(
     return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
 
-  const question = getQuestionSummaryById(id);
+  const question = await getQuestionSummaryById(id);
   if (!question) {
     return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
   }
@@ -87,7 +87,7 @@ export async function DELETE(
     return NextResponse.json({ error: "작성자만 삭제할 수 있습니다." }, { status: 403 });
   }
 
-  removeQuestion(id);
+  await removeQuestion(id);
   revalidatePath("/questions");
   revalidatePath("/");
   return NextResponse.json({ ok: true });

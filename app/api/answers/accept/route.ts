@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "필수 정보가 없습니다." }, { status: 400 });
   }
 
-  const question = getQuestionSummaryById(questionId);
+  const question = await getQuestionSummaryById(questionId);
   if (!question) {
     return NextResponse.json({ error: "질문을 찾을 수 없습니다." }, { status: 404 });
   }
@@ -33,12 +33,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "질문 작성자만 답변을 채택할 수 있습니다." }, { status: 403 });
   }
 
-  const target = listAnswersByQuestion(questionId).find((a) => a.id === answerId);
+  const target = (await listAnswersByQuestion(questionId)).find((a) => a.id === answerId);
   if (!target) {
     return NextResponse.json({ error: "답변을 찾을 수 없습니다." }, { status: 404 });
   }
 
-  markAsAccepted(answerId, questionId);
+  await markAsAccepted(answerId, questionId);
   revalidatePath(`/questions/${questionId}`);
   return NextResponse.json({ ok: true });
 }

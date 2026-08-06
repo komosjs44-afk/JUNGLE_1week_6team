@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "제목을 입력해 주세요." }, { status: 400 });
   }
 
-  const question = createQuestionFromForm({
+  const question = await createQuestionFromForm({
     authorId,
     title,
     summary: (body.summary ?? "").trim(),
