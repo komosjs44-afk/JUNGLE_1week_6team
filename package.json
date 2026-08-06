@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:ai": "tsc -p tsconfig.ai-tests.json && node --test .test-dist/tests/ai-policy.test.js"
   },
   "dependencies": {
     "lucide-react": "^1.28.0",

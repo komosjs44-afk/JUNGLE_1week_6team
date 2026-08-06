@@ -1,36 +1,14 @@
 import { analyzeDevelopmentLogWithGemini } from "@/lib/ai/gemini.client";
+import {
+  calculateScore,
+  getShareRecommendation,
+} from "@/lib/ai/policy";
 import type { AiEngineResult } from "@/lib/ai/types";
 import type {
   AiDraftResponse,
   KnowledgeDraft,
-  ScoreBreakdown,
   ScoreReason,
-  ShareRecommendation,
 } from "@/lib/types/ai";
-
-function calculateScore(
-  result: AiEngineResult,
-): ScoreBreakdown {
-  const reusability = result.reusabilityScore;
-  const complexity = result.complexityScore;
-  const commonality = result.commonalityScore;
-  const verification = result.verificationScore;
-  const completeness = result.completenessScore;
-
-  return {
-    reusability,
-    complexity,
-    commonality,
-    verification,
-    completeness,
-    total:
-      reusability +
-      complexity +
-      commonality +
-      verification +
-      completeness,
-  };
-}
 
 function buildScoreReasons(
   result: AiEngineResult,
@@ -57,14 +35,6 @@ function buildScoreReasons(
       reason: result.scoreReasons.completeness,
     },
   ];
-}
-
-function getShareRecommendation(
-  total: number,
-): ShareRecommendation {
-  if (total >= 70) return "share";
-  if (total >= 50) return "improve";
-  return "personal";
 }
 
 function buildDraft(result: AiEngineResult): KnowledgeDraft {

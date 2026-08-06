@@ -155,9 +155,22 @@
 - 실제 게시 버튼은 누르지 않음
 - 결과: 통과
 
+### 자동 회귀 테스트
+
+- 실행 명령: `npm run test:ai`
+- 점수 최대 합계 100점 확인
+- 공유 권장 임계값 70점·50점 확인
+- 정상 JSON 스키마 통과 확인
+- 범위 초과 점수와 추가 필드 차단 확인
+- 민감정보 패턴 마스킹 확인
+- Mock 로그 25개와 필수 경계 사례 포함 여부 확인
+- 총 6개 테스트 통과
+
 ## 배포 준비
 
 - 개발용 `POST /api/ai/gemini-test` Route는 제거된 상태다.
 - 웹 서비스는 `POST /api/ai/analyze`만 사용한다.
 - 최종 통합 시 로그인 검증과 사용자별 호출 제한을 적용한다.
 - 정책 변경 후 lint, production build, API와 실제 화면 회귀 테스트를 다시 실행한다.
+- 평가 설계 근거는 `docs/ai-evaluation-rationale.md`에 기록한다.
+- 테스트용 로그 25개는 `lib/ai/fixtures/development-logs.ts`에서 관리한다.
