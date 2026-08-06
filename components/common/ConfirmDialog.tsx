@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { AlertTriangle } from "lucide-react";
+import Button from "@/components/common/Button";
 
 export default function ConfirmDialog({
   open,
@@ -50,22 +51,12 @@ export default function ConfirmDialog({
           </div>
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            ref={cancelRef}
-            type="button"
-            onClick={onCancel}
-            className="focus-ring rounded-md border border-border-strong bg-surface px-3.5 py-2 text-sm font-medium text-secondary transition-colors hover:bg-surface-muted"
-          >
+          <Button ref={cancelRef} variant="secondary" onClick={onCancel}>
             취소
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={busy}
-            className="focus-ring rounded-md bg-danger px-3.5 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          </Button>
+          <Button variant="danger" onClick={onConfirm} loading={busy}>
             {busy ? "처리 중..." : confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

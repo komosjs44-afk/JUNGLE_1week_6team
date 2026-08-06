@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #faf8f4;
+  --color-background: #f8fafc;
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f1eb;
-  --color-surface-soft: #f7f5f1;
+  --color-surface-muted: #f1f5f9;
+  --color-surface-soft: #f8fafc;
 
-  --color-foreground: #1f1d1a;
-  --color-body: #3b3833;
-  --color-secondary: #5c5850;
-  --color-muted: #8a8578;
-  --color-faint: #b6b0a4;
+  --color-foreground: #0f172a;
+  --color-body: #1e293b;
+  --color-secondary: #475569;
+  --color-muted: #64748b;
+  --color-faint: #94a3b8;
 
-  --color-border: #e7e2d9;
-  --color-border-strong: #d6d0c4;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
 
-  --color-accent: #bc5b40;
-  --color-accent-strong: #a4492f;
-  --color-accent-soft: #f3e4dc;
-  --color-accent-softer: #faf0eb;
+  --color-accent: #2563eb;
+  --color-accent-strong: #1d4ed8;
+  --color-accent-soft: #dbeafe;
+  --color-accent-softer: #eff6ff;
 
-  --color-solved: #3e7a5c;
-  --color-solved-soft: #e4efea;
-  --color-open: #a9792f;
-  --color-open-soft: #f5ecd9;
-  --color-review: #b08336;
-  --color-review-soft: #f7efd9;
-  --color-danger: #c0392b;
-  --color-danger-soft: #f8e3e1;
-  --color-info: #527388;
-  --color-info-soft: #e6eef2;
+  --color-solved: #22c55e;
+  --color-solved-soft: #dcfce7;
+  --color-open: #64748b;
+  --color-open-soft: #f1f5f9;
+  --color-review: #f59e0b;
+  --color-review-soft: #fef3c7;
+  --color-danger: #ef4444;
+  --color-danger-soft: #fee2e2;
+  --color-info: #3b82f6;
+  --color-info-soft: #eff6ff;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui,
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui,
     "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
     Consolas, "Liberation Mono", monospace;
@@ -39,6 +39,41 @@
 
 :root {
   color-scheme: light;
+}
+
+/*
+ * 다크모드는 OS 설정이 아니라 <html data-theme> 속성으로 제어한다.
+ * 최초 로드 시 layout.tsx의 인라인 스크립트가 localStorage 값(없으면 OS 설정)을
+ * 읽어 이 속성을 painting 전에 세팅하므로, 아래 media query는 필요 없다 —
+ * ThemeToggle이 명시적으로 켜고 끌 수 있어야 하기 때문.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-background: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-muted: #273449;
+  --color-surface-soft: #1a2333;
+
+  --color-foreground: #f1f5f9;
+  --color-body: #e2e8f0;
+  --color-secondary: #cbd5e1;
+  --color-muted: #94a3b8;
+  --color-faint: #64748b;
+
+  --color-border: #334155;
+  --color-border-strong: #475569;
+
+  --color-accent: #3b82f6;
+  --color-accent-strong: #60a5fa;
+  --color-accent-soft: #1e3a5f;
+  --color-accent-softer: #16273d;
+
+  --color-solved-soft: #14301f;
+  --color-open-soft: #273449;
+  --color-review-soft: #3a2e10;
+  --color-danger-soft: #3a1a1a;
+  --color-info-soft: #16273d;
 }
 
 html {

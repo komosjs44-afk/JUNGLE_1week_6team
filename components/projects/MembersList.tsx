@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ProjectRole } from "@/lib/types";
+import Button from "@/components/common/Button";
 
 export interface MemberRow {
   id: string;
@@ -104,14 +105,14 @@ export default function MembersList({
                   <option value="admin">관리자</option>
                   <option value="member">멤버</option>
                 </select>
-                <button
-                  type="button"
+                <Button
+                  variant="danger"
+                  size="sm"
                   disabled={busyId === m.id}
                   onClick={() => remove(m.id)}
-                  className="focus-ring rounded-md px-2 py-1 text-xs font-medium text-danger hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   제거
-                </button>
+                </Button>
               </div>
             ) : (
               <span className="text-xs font-medium text-secondary">{ROLE_LABEL[m.role]}</span>

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { FileQuestion, SearchX, AlertCircle, Lock } from "lucide-react";
+import Button from "@/components/common/Button";
 
 type EmptyKind = "question" | "search" | "error" | "auth" | "answer";
 
@@ -55,12 +55,9 @@ export default function EmptyState({
         <p className="mt-1 text-sm text-secondary">{meta.description}</p>
       </div>
       {actionLabel && actionHref && (
-        <Link
-          href={actionHref}
-          className="focus-ring mt-1 inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong"
-        >
+        <Button href={actionHref} className="mt-1">
           {actionLabel}
-        </Link>
+        </Button>
       )}
     </div>
   );

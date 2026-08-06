@@ -7,6 +7,8 @@ import { FolderKanban, X, LogOut } from "lucide-react";
 import type { User } from "@/lib/types";
 import { Logo } from "@/components/layout/AppHeader";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
+import Button from "@/components/common/Button";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
 export default function MobileNav({
   open,
@@ -62,14 +64,17 @@ export default function MobileNav({
       >
         <div className="flex h-14 items-center justify-between border-b border-border px-4">
           <Logo />
-          <button
-            type="button"
-            onClick={onClose}
-            className="focus-ring rounded-md p-2 text-secondary hover:bg-surface-muted"
-            aria-label="메뉴 닫기"
-          >
-            <X className="h-5 w-5" strokeWidth={1.75} />
-          </button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={onClose}
+              className="focus-ring rounded-md p-2 text-secondary hover:bg-surface-muted"
+              aria-label="메뉴 닫기"
+            >
+              <X className="h-5 w-5" strokeWidth={1.75} />
+            </button>
+          </div>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="모바일 내비게이션">
@@ -100,14 +105,10 @@ export default function MobileNav({
           </ul>
 
           <div className="mt-4 border-t border-border pt-4">
-            <Link
-              href="/projects"
-              onClick={onClose}
-              className="focus-ring flex items-center gap-2.5 rounded-md bg-accent px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-strong"
-            >
+            <Button href="/projects" onClick={onClose} className="w-full justify-start">
               <FolderKanban className="h-4 w-4" strokeWidth={1.75} />
               프로젝트로 이동
-            </Link>
+            </Button>
           </div>
         </nav>
 
@@ -134,20 +135,12 @@ export default function MobileNav({
             </div>
           ) : (
             <div className="flex gap-2">
-              <Link
-                href="/login"
-                onClick={onClose}
-                className="focus-ring flex-1 rounded-md border border-border-strong px-3 py-2 text-center text-sm font-medium text-secondary hover:bg-surface-muted"
-              >
+              <Button href="/login" onClick={onClose} variant="secondary" className="flex-1">
                 로그인
-              </Link>
-              <Link
-                href="/signup"
-                onClick={onClose}
-                className="focus-ring flex-1 rounded-md bg-accent px-3 py-2 text-center text-sm font-medium text-white hover:bg-accent-strong"
-              >
+              </Button>
+              <Button href="/signup" onClick={onClose} className="flex-1">
                 가입하기
-              </Link>
+              </Button>
             </div>
           )}
         </div>

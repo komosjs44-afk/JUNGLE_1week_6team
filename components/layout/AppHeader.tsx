@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Menu, FolderKanban, LogOut } from "lucide-react";
 import type { User } from "@/lib/types";
+import Button from "@/components/common/Button";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
@@ -36,18 +38,12 @@ function UserMenu({ user }: { user: User | null }) {
   if (!user) {
     return (
       <div className="flex items-center gap-1.5">
-        <Link
-          href="/login"
-          className="focus-ring rounded-md px-3 py-1.5 text-sm font-medium text-secondary transition-colors hover:text-accent"
-        >
+        <Button href="/login" variant="ghost" size="sm">
           로그인
-        </Link>
-        <Link
-          href="/signup"
-          className="focus-ring rounded-md border border-accent/60 px-3 py-1.5 text-sm font-medium text-accent transition-colors hover:bg-accent-soft"
-        >
+        </Button>
+        <Button href="/signup" variant="secondary" size="sm">
           가입
-        </Link>
+        </Button>
       </div>
     );
   }
@@ -126,13 +122,11 @@ export default function AppHeader({
           <Menu className="h-5 w-5" strokeWidth={1.75} />
         </button>
         <Logo />
-        <Link
-          href="/projects"
-          className="focus-ring ml-auto hidden items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong sm:inline-flex"
-        >
+        <Button href="/projects" className="ml-auto hidden sm:inline-flex">
           <FolderKanban className="h-4 w-4" strokeWidth={1.75} />
           내 프로젝트
-        </Link>
+        </Button>
+        <ThemeToggle />
         <UserMenu user={user} />
       </div>
     </header>

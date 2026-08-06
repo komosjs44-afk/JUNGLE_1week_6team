@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { PenSquare } from "lucide-react";
+import Button from "@/components/common/Button";
 
 export default function QuestionsHeader({
   total,
@@ -20,13 +20,10 @@ export default function QuestionsHeader({
       </div>
       <div className="flex items-center gap-3">
         <span className="text-sm text-muted">{total.toLocaleString()}개의 기록</span>
-        <Link
-          href={`/projects/${projectId}/questions/ask`}
-          className="focus-ring inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong"
-        >
+        <Button href={`/projects/${projectId}/questions/ask`}>
           <PenSquare className="h-4 w-4" strokeWidth={1.75} />
           질문 작성
-        </Link>
+        </Button>
       </div>
     </div>
   );

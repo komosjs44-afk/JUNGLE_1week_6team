@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LoaderCircle } from "lucide-react";
+import Button from "@/components/common/Button";
 
 export default function ProjectJoinForm() {
   const router = useRouter();
@@ -58,14 +58,9 @@ export default function ProjectJoinForm() {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="focus-ring inline-flex items-center justify-center gap-1.5 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {busy && <LoaderCircle className="h-4 w-4 animate-spin-slow" strokeWidth={2} />}
+      <Button type="submit" loading={busy}>
         {busy ? "참여 중..." : "프로젝트 참여"}
-      </button>
+      </Button>
     </form>
   );
 }

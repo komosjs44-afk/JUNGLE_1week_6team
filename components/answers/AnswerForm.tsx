@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { LoaderCircle } from "lucide-react";
+import Button from "@/components/common/Button";
 
 export default function AnswerForm({
   questionId,
@@ -56,18 +55,10 @@ export default function AnswerForm({
       <div className="rounded-xl border border-dashed border-border-strong bg-surface p-6 text-center">
         <p className="text-sm text-secondary">답변을 작성하려면 로그인이 필요합니다.</p>
         <div className="mt-3 flex justify-center gap-2">
-          <Link
-            href="/login"
-            className="focus-ring rounded-md border border-border-strong px-3.5 py-2 text-sm font-medium text-secondary hover:bg-surface-muted"
-          >
+          <Button href="/login" variant="secondary">
             로그인
-          </Link>
-          <Link
-            href="/signup"
-            className="focus-ring rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white hover:bg-accent-strong"
-          >
-            가입하기
-          </Link>
+          </Button>
+          <Button href="/signup">가입하기</Button>
         </div>
       </div>
     );
@@ -107,16 +98,9 @@ export default function AnswerForm({
         <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>
       )}
       <div>
-        <button
-          type="submit"
-          disabled={state === "submitting"}
-          className="focus-ring inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {state === "submitting" && (
-            <LoaderCircle className="h-4 w-4 animate-spin-slow" strokeWidth={2} />
-          )}
+        <Button type="submit" loading={state === "submitting"}>
           {state === "submitting" ? "등록 중..." : "답변 등록"}
-        </button>
+        </Button>
       </div>
     </form>
   );

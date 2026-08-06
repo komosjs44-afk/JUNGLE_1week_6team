@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, X, LoaderCircle } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import type { QuestionStatus } from "@/lib/types";
 import type { AiDraftResponse } from "@/lib/types/ai";
+import Button from "@/components/common/Button";
 
 interface FormValues {
   title: string;
@@ -168,21 +169,9 @@ function AiLogPanel({
           />
           중요한 기록으로 표시 (가치 점수 +20)
         </label>
-        <button
-          type="button"
-          onClick={analyze}
-          disabled={!raw.trim() || state === "loading"}
-          className="focus-ring inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {state === "loading" ? (
-            <>
-              <LoaderCircle className="h-4 w-4 animate-spin-slow" strokeWidth={2} />
-              분석 중...
-            </>
-          ) : (
-            "AI로 해결 기록 정리하기"
-          )}
-        </button>
+        <Button onClick={analyze} disabled={!raw.trim()} loading={state === "loading"}>
+          {state === "loading" ? "분석 중..." : "AI로 해결 기록 정리하기"}
+        </Button>
       </div>
 
       {state === "error" && (
@@ -503,18 +492,10 @@ export default function QuestionForm({
         )}
 
         <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="focus-ring rounded-md px-4 py-2 text-sm font-medium text-secondary hover:bg-surface-muted"
-          >
+          <Button type="button" variant="ghost" onClick={() => router.back()}>
             취소
-          </button>
-          <button
-            type="submit"
-            disabled={submitState === "submitting"}
-            className="focus-ring rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          </Button>
+          <Button type="submit" loading={submitState === "submitting"}>
             {submitState === "submitting"
               ? mode === "edit"
                 ? "수정 중..."
@@ -522,7 +503,7 @@ export default function QuestionForm({
               : mode === "edit"
                 ? "수정하기"
                 : "게시하기"}
-          </button>
+          </Button>
         </div>
       </form>
 

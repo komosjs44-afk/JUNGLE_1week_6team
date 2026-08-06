@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LoaderCircle } from "lucide-react";
+import Button from "@/components/common/Button";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -80,14 +80,9 @@ export default function LoginForm() {
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="focus-ring inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {busy && <LoaderCircle className="h-4 w-4 animate-spin-slow" strokeWidth={2} />}
+        <Button type="submit" loading={busy} className="w-full">
           {busy ? "로그인 중..." : "로그인"}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-5 text-center text-sm text-secondary">
