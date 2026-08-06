@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, X, LoaderCircle } from "lucide-react";
 import type { QuestionStatus } from "@/lib/types";
-import type { AiDraftResponse } from "@/lib/types/ai";
+import type { AiAnalyzeInput, AiDraftResponse } from "@/lib/types/ai";
 
 interface FormValues {
   title: string;
@@ -94,25 +94,28 @@ function AiLogPanel({
 }: {
   onDraft: (result: AiDraftResponse) => void;
 }) {
-  const [raw, setRaw] = useState("");
-  const [important, setImportant] = useState(false);
+  const [log, setLog] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [result, setResult] = useState<AiDraftResponse | null>(null);
   const [error, setError] = useState("");
 
   async function analyze() {
-    if (!raw.trim()) return;
+    if (!log.trim()) return;
     setState("loading");
     setError("");
     try {
       const res = await fetch("/api/ai/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ raw, important }),
+        body: JSON.stringify({ log } satisfies AiAnalyzeInput),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "AI 분석에 실패했습니다.");
+        setError(
+          typeof data.error === "object" && data.error !== null
+            ? data.error.message
+            : data.error ?? "AI 분석에 실패했습니다.",
+        );
         setState("error");
         return;
       }
@@ -126,7 +129,7 @@ function AiLogPanel({
   }
 
   const score = result?.analysis.score;
-  const decision = result?.analysis.decision;
+  const recommendation = result?.analysis.recommendation;
 
   return (
     <div className="rounded-xl border border-border bg-surface p-5">
@@ -143,13 +146,13 @@ function AiLogPanel({
       </div>
 
       <div className="mt-3">
-        <label htmlFor="ai-raw" className="mb-1 block text-sm font-medium text-foreground">
+        <label htmlFor="ai-log" className="mb-1 block text-sm font-medium text-foreground">
           로그 내용
         </label>
         <textarea
-          id="ai-raw"
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
+          id="ai-log"
+          value={log}
+          onChange={(e) => setLog(e.target.value)}
           rows={7}
           placeholder={
             "예시)\nGit 브랜치 병합 충돌이 계속 났습니다.\nmain과 develop에서 같은 파일을 고쳤습니다.\nERROR: CONFLICT (content): Merge conflict in lib/ai/service.ts\n\n결국 git merge를 로컬에서 하고 VSCode로 충돌을 정리했습니다. 재시작하니 잘 됐습니다."
@@ -158,20 +161,11 @@ function AiLogPanel({
         />
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm text-body">
-          <input
-            type="checkbox"
-            checked={important}
-            onChange={(e) => setImportant(e.target.checked)}
-            className="h-4 w-4 accent-accent"
-          />
-          중요한 기록으로 표시 (가치 점수 +20)
-        </label>
+      <div className="mt-2 flex justify-end">
         <button
           type="button"
           onClick={analyze}
-          disabled={!raw.trim() || state === "loading"}
+          disabled={!log.trim() || state === "loading"}
           className="focus-ring inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
         >
           {state === "loading" ? (
@@ -206,19 +200,19 @@ function AiLogPanel({
                 기록 가치 점수 {score.total}/100
               </span>
             )}
-            {decision === "create" && (
+            {recommendation === "share" && (
               <span className="rounded-md bg-accent-soft px-2 py-1 text-xs font-medium text-accent-strong">
-                게시글 초안 생성
+                팀 공유 적극 추천
               </span>
             )}
-            {decision === "suggest" && (
+            {recommendation === "improve" && (
               <span className="rounded-md bg-review-soft px-2 py-1 text-xs font-medium text-review">
-                초안 생성 제안
+                내용 보완 후 공유 추천
               </span>
             )}
-            {decision === "skip" && (
+            {recommendation === "personal" && (
               <span className="rounded-md bg-surface-muted px-2 py-1 text-xs font-medium text-secondary">
-                기록 생략 권장
+                개인 기록 저장 권장
               </span>
             )}
           </div>
@@ -238,23 +232,15 @@ function AiLogPanel({
 
           {!result.analysis.resolved && (
             <p className="rounded-md bg-open-soft px-3 py-2 text-sm text-open">
-              미해결 로그는 해결 사례로 게시할 수 없습니다. 직접 작성 탭에서 상태를 &apos;미해결&apos;로
-              남기거나, 해결된 과정을 추가해 다시 분석해 주세요.
+              아직 해결되지 않은 기록입니다. AI가 입력된 사실만으로 초안을 만들었으며,
+              존재하지 않는 원인이나 해결 방법은 추가하지 않았습니다.
             </p>
           )}
-          {result.analysis.resolved && result.draft && (
-            <p className="text-xs text-secondary">
-              초안이 아래 입력 필드에 채워졌습니다. 실제 해결 과정과 일치하는지 확인·수정한 뒤
-              게시해 주세요.
-            </p>
-          )}
+          <p className="text-xs text-secondary">
+            점수와 관계없이 초안이 아래 입력 필드에 채워졌습니다. 실제 기록과 일치하는지
+            확인·수정한 뒤 게시 여부를 직접 결정해 주세요.
+          </p>
         </div>
-      )}
-
-      {state === "done" && result && !result.draft && result.analysis.resolved && (
-        <p className="mt-3 text-xs text-muted">
-          점수가 낮아 초안 생성을 보류했습니다. 중요 표시를 켜고 다시 시도하거나 직접 작성해 주세요.
-        </p>
       )}
     </div>
   );
@@ -292,21 +278,20 @@ export default function QuestionForm({
 
   function handleDraft(result: AiDraftResponse) {
     const d = result.draft;
-    if (!d || !result.analysis.resolved) return;
     setUsedAi(true);
     setValues((v) => ({
       ...v,
-      title: d.title || v.title,
-      summary: d.summary || v.summary,
-      problem: d.problem || v.problem,
-      environment: d.environment || v.environment,
-      errorMessage: d.errorMessage || v.errorMessage,
-      cause: d.cause || v.cause,
-      attempts: d.attempts || v.attempts,
-      solution: d.solution || v.solution,
-      warning: d.warning || v.warning,
-      tags: d.tags.length > 0 ? [...new Set([...v.tags, ...d.tags])] : v.tags,
-      status: "solved",
+      title: d.title,
+      summary: d.summary,
+      problem: d.problem,
+      environment: d.environment,
+      errorMessage: d.errorMessage,
+      cause: d.cause,
+      attempts: d.attempts,
+      solution: d.solution,
+      warning: d.warning,
+      tags: d.tags,
+      status: d.status,
     }));
   }
 
