@@ -9,7 +9,7 @@ import {
 import type { Question, QuestionFilters } from "@/lib/types";
 import { getAnswersByQuestion } from "@/lib/services/answers.service";
 import { resolveProfileName, resolveProfileNames } from "@/lib/services/profiles.service";
-import { calculateKnowledgeScore } from "@/lib/services/ai.service";
+import { calculateKnowledgeScore } from "@/lib/services/knowledge-score.service";
 
 export interface QuestionListRow {
   id: string;

@@ -15,10 +15,10 @@ export const AI_ENGINE_RESPONSE_SCHEMA = {
         "개발 로그에 실제 해결 과정과 해결 결과가 기록되어 있는지 여부",
     },
 
-    reuseScore: {
+    reusabilityScore: {
       type: "integer",
       minimum: 0,
-      maximum: 25,
+      maximum: 30,
       description:
         "다른 개발자가 해결 과정을 재사용할 수 있는 정도",
     },
@@ -26,40 +26,40 @@ export const AI_ENGINE_RESPONSE_SCHEMA = {
     complexityScore: {
       type: "integer",
       minimum: 0,
-      maximum: 20,
+      maximum: 25,
       description:
         "문제의 원인 분석과 해결 과정의 복잡성",
     },
 
-    commonIssueScore: {
+    commonalityScore: {
       type: "integer",
       minimum: 0,
-      maximum: 15,
+      maximum: 20,
       description:
-        "다른 개발자도 반복해서 경험할 가능성이 높은 문제인지",
+        "팀 프로젝트에서 같은 문제가 반복될 가능성",
     },
 
     verificationScore: {
       type: "integer",
       minimum: 0,
-      maximum: 10,
+      maximum: 15,
       description:
         "테스트, 빌드, 재실행 등을 통해 해결을 검증한 정도",
     },
 
-    noveltyScore: {
+    completenessScore: {
       type: "integer",
       minimum: 0,
       maximum: 10,
       description:
-        "실제 개발 환경과 구체적인 시행착오가 포함된 정도",
+        "문제, 원인, 시도, 해결 과정이 충분히 작성된 정도",
     },
 
     scoreReasons: {
       type: "object",
 
       properties: {
-        reuse: {
+        reusability: {
           type: "string",
           description: "재사용성 점수의 구체적인 근거",
         },
@@ -69,9 +69,9 @@ export const AI_ENGINE_RESPONSE_SCHEMA = {
           description: "복잡성 점수의 구체적인 근거",
         },
 
-        commonIssue: {
+        commonality: {
           type: "string",
-          description: "공통 문제 점수의 구체적인 근거",
+          description: "팀 공통성 점수의 구체적인 근거",
         },
 
         verification: {
@@ -79,18 +79,18 @@ export const AI_ENGINE_RESPONSE_SCHEMA = {
           description: "검증 점수의 구체적인 근거",
         },
 
-        novelty: {
+        completeness: {
           type: "string",
-          description: "차별성 점수의 구체적인 근거",
+          description: "기록 완성도 점수의 구체적인 근거",
         },
       },
 
       required: [
-        "reuse",
+        "reusability",
         "complexity",
-        "commonIssue",
+        "commonality",
         "verification",
-        "novelty",
+        "completeness",
       ],
 
       additionalProperties: false,
@@ -157,11 +157,11 @@ export const AI_ENGINE_RESPONSE_SCHEMA = {
 
   required: [
     "resolved",
-    "reuseScore",
+    "reusabilityScore",
     "complexityScore",
-    "commonIssueScore",
+    "commonalityScore",
     "verificationScore",
-    "noveltyScore",
+    "completenessScore",
     "scoreReasons",
     "title",
     "summary",
@@ -195,6 +195,18 @@ function isString(value: unknown): value is string {
   return typeof value === "string";
 }
 
+function hasExactKeys(
+  value: Record<string, unknown>,
+  expectedKeys: readonly string[],
+): boolean {
+  const actualKeys = Object.keys(value);
+
+  return (
+    actualKeys.length === expectedKeys.length &&
+    expectedKeys.every((key) => key in value)
+  );
+}
+
 /**
  * Gemini가 반환한 값을 서버에서 한 번 더 검사합니다.
  *
@@ -214,27 +226,51 @@ export function isAiEngineResult(
 
   const result = value as Record<string, unknown>;
 
+  if (
+    !hasExactKeys(result, [
+      "resolved",
+      "reusabilityScore",
+      "complexityScore",
+      "commonalityScore",
+      "verificationScore",
+      "completenessScore",
+      "scoreReasons",
+      "title",
+      "summary",
+      "problem",
+      "environment",
+      "errorMessage",
+      "cause",
+      "attempts",
+      "solution",
+      "warning",
+      "tags",
+    ])
+  ) {
+    return false;
+  }
+
   if (typeof result.resolved !== "boolean") {
     return false;
   }
 
-  if (!isIntegerInRange(result.reuseScore, 0, 25)) {
+  if (!isIntegerInRange(result.reusabilityScore, 0, 30)) {
     return false;
   }
 
-  if (!isIntegerInRange(result.complexityScore, 0, 20)) {
+  if (!isIntegerInRange(result.complexityScore, 0, 25)) {
     return false;
   }
 
-  if (!isIntegerInRange(result.commonIssueScore, 0, 15)) {
+  if (!isIntegerInRange(result.commonalityScore, 0, 20)) {
     return false;
   }
 
-  if (!isIntegerInRange(result.verificationScore, 0, 10)) {
+  if (!isIntegerInRange(result.verificationScore, 0, 15)) {
     return false;
   }
 
-  if (!isIntegerInRange(result.noveltyScore, 0, 10)) {
+  if (!isIntegerInRange(result.completenessScore, 0, 10)) {
     return false;
   }
 
@@ -252,11 +288,23 @@ export function isAiEngineResult(
   >;
 
   if (
-    !isString(reasons.reuse) ||
+    !hasExactKeys(reasons, [
+      "reusability",
+      "complexity",
+      "commonality",
+      "verification",
+      "completeness",
+    ])
+  ) {
+    return false;
+  }
+
+  if (
+    !isString(reasons.reusability) ||
     !isString(reasons.complexity) ||
-    !isString(reasons.commonIssue) ||
+    !isString(reasons.commonality) ||
     !isString(reasons.verification) ||
-    !isString(reasons.novelty)
+    !isString(reasons.completeness)
   ) {
     return false;
   }

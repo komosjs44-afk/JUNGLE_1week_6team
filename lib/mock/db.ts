@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Answer, Profile, Project, ProjectMember, Question, Tag, User } from "@/lib/types";
-import { calculateKnowledgeScore } from "@/lib/services/ai.service";
+import { calculateKnowledgeScore } from "@/lib/services/knowledge-score.service";
 
 /**
  * 로컬 파일 기반 Mock 저장소
