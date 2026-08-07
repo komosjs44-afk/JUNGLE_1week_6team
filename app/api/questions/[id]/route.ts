@@ -72,7 +72,12 @@ export async function PATCH(
     errorMessage: str("errorMessage"),
     warning: str("warning"),
   };
-  const valueScore = computeQuestionValueScore(fields);
+  const createdByAi = Boolean(body.createdByAi);
+  const submittedScore = body.valueScore;
+  const valueScore =
+    createdByAi && typeof submittedScore === "number" && Number.isFinite(submittedScore)
+      ? Math.min(100, Math.max(0, Math.round(submittedScore)))
+      : computeQuestionValueScore(fields);
 
   const patch: QuestionPatch = {
     title,
@@ -81,7 +86,7 @@ export async function PATCH(
     ...fields,
     status,
     tags,
-    createdByAi: Boolean(body.createdByAi),
+    createdByAi,
     important,
     valueScore,
   };

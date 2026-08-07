@@ -45,7 +45,11 @@ export async function POST(request: Request) {
     warning: (body.warning ?? "").trim(),
   };
   const important = Boolean(body.important);
-  const valueScore = computeQuestionValueScore(fields);
+  const submittedScore = (body as { valueScore?: unknown }).valueScore;
+  const valueScore =
+    Boolean(body.createdByAi) && typeof submittedScore === "number" && Number.isFinite(submittedScore)
+      ? Math.min(100, Math.max(0, Math.round(submittedScore)))
+      : computeQuestionValueScore(fields);
 
   const question = await createQuestionFromForm({
     authorId,

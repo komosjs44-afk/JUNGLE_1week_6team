@@ -328,6 +328,7 @@ export default function QuestionForm({
   const [submitState, setSubmitState] = useState<"idle" | "submitting" | "error">("idle");
   const [submitError, setSubmitError] = useState("");
   const [usedAi, setUsedAi] = useState(false);
+  const [aiScore, setAiScore] = useState<number | null>(null);
   const [phase, setPhase] = useState<AiPhase>("idle");
 
   function set<K extends keyof FormValues>(key: K, value: FormValues[K]) {
@@ -349,6 +350,7 @@ export default function QuestionForm({
     const d = result.draft;
 
     setUsedAi(true);
+    setAiScore(result.analysis.score.total);
     setValues((v) => ({
       ...v,
       title: d.title,
@@ -398,6 +400,7 @@ export default function QuestionForm({
       tags: values.tags,
       createdByAi: usedAi,
       important: values.important,
+      ...(usedAi && aiScore !== null ? { valueScore: aiScore } : {}),
     };
 
     try {
