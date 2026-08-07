@@ -103,12 +103,16 @@ function AiLogPanel({
       const res = await fetch("/api/ai/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ log, important } satisfies AiAnalyzeInput),
+        body: JSON.stringify({ log } satisfies AiAnalyzeInput),
       });
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error ?? "AI 분석에 실패했습니다.");
+        setError(
+          typeof data.error === "object" && data.error !== null
+            ? data.error.message
+            : data.error ?? "AI 분석에 실패했습니다.",
+        );
         onPhaseChange("error");
         return;
       }
@@ -123,7 +127,7 @@ function AiLogPanel({
   }
 
   const score = result?.analysis.score;
-  const decision = result?.analysis.decision;
+  const recommendation = result?.analysis.recommendation;
 
   return (
     <div className="space-y-4">
@@ -204,17 +208,17 @@ function AiLogPanel({
                   <span className="text-xs text-muted">/100</span>
                 </span>
               )}
-              {decision === "create" && (
+              {recommendation === "share" && (
                 <span className="rounded-md bg-solved-soft px-2 py-1 text-xs font-medium text-solved">
                   공유 가치 높음
                 </span>
               )}
-              {decision === "suggest" && (
+              {recommendation === "improve" && (
                 <span className="rounded-md bg-review-soft px-2 py-1 text-xs font-medium text-review">
                   보완 가능
                 </span>
               )}
-              {decision === "skip" && (
+              {recommendation === "personal" && (
                 <span className="rounded-md bg-surface-muted px-2 py-1 text-xs font-medium text-secondary">
                   공유 가치 낮음
                 </span>
@@ -234,26 +238,24 @@ function AiLogPanel({
               </ul>
             )}
 
-            {decision === "create" && (
+            {recommendation === "share" && (
               <p className="rounded-md bg-solved-soft px-3 py-2 text-sm text-solved">
                 팀 공유를 적극 추천합니다.
               </p>
             )}
-            {decision === "suggest" && (
+            {recommendation === "improve" && (
               <p className="rounded-md bg-review-soft px-3 py-2 text-sm text-review">
                 내용을 보완한 뒤 공유하는 것을 추천합니다.
               </p>
             )}
-            {decision === "skip" && (
+            {recommendation === "personal" && (
               <p className="rounded-md bg-surface-muted px-3 py-2 text-sm text-secondary">
                 개인 기록으로 저장하는 것을 권장합니다. 점수와 관계없이 아래 초안은 그대로 활용할 수 있습니다.
               </p>
             )}
-            {result.draft && (
-              <p className="rounded-md bg-accent-softer px-3 py-2 text-[13px] text-accent-strong">
-                초안이 입력 필드에 채워졌습니다. 확인·수정 후 게시 여부를 결정하세요.
-              </p>
-            )}
+            <p className="rounded-md bg-accent-softer px-3 py-2 text-[13px] text-accent-strong">
+              점수와 관계없이 초안이 입력 필드에 채워졌습니다. 확인·수정 후 게시 여부를 결정하세요.
+            </p>
           </div>
         )}
       </div>
@@ -345,22 +347,21 @@ export default function QuestionForm({
   function handleDraft(result: AiDraftResponse) {
     setPhase("done");
     const d = result.draft;
-    if (!d) return;
 
     setUsedAi(true);
     setValues((v) => ({
       ...v,
-      title: d.title || v.title,
-      summary: d.summary || v.summary,
-      problem: d.problem || v.problem,
-      environment: d.environment || v.environment,
-      errorMessage: d.errorMessage || v.errorMessage,
-      cause: d.cause || v.cause,
-      attempts: d.attempts || v.attempts,
-      solution: d.solution || v.solution,
-      warning: d.warning || v.warning,
-      tags: d.tags.length > 0 ? [...new Set([...v.tags, ...d.tags])] : v.tags,
-      status: "solved",
+      title: d.title,
+      summary: d.summary,
+      problem: d.problem,
+      environment: d.environment,
+      errorMessage: d.errorMessage,
+      cause: d.cause,
+      attempts: d.attempts,
+      solution: d.solution,
+      warning: d.warning,
+      tags: d.tags,
+      status: d.status,
     }));
   }
 

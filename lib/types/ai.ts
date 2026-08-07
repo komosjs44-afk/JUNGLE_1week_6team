@@ -1,22 +1,27 @@
 export interface AiAnalyzeInput {
   log: string;
-  important: boolean;
 }
 
-export type DraftDecision = "create" | "suggest" | "skip";
+export type ShareRecommendation = "share" | "improve" | "personal";
+
+export type ScoreCriterion =
+  | "reusability"
+  | "complexity"
+  | "commonality"
+  | "verification"
+  | "completeness";
 
 export interface ScoreBreakdown {
-  important: number;
   reusability: number;
   complexity: number;
-  commonIssue: number;
+  commonality: number;
   verification: number;
-  novelty: number;
+  completeness: number;
   total: number;
 }
 
 export interface ScoreReason {
-  key: keyof ScoreBreakdown;
+  key: ScoreCriterion;
   reason: string;
 }
 
@@ -24,7 +29,7 @@ export interface AiAnalysis {
   resolved: boolean;
   score: ScoreBreakdown;
   reasons: ScoreReason[];
-  decision: DraftDecision;
+  recommendation: ShareRecommendation;
   tags: string[];
 }
 
@@ -39,10 +44,10 @@ export interface KnowledgeDraft {
   solution: string;
   warning: string;
   tags: string[];
-  status: "solved";
+  status: "solved" | "open";
 }
 
 export interface AiDraftResponse {
   analysis: AiAnalysis;
-  draft: KnowledgeDraft | null;
+  draft: KnowledgeDraft;
 }

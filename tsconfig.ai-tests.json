@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "noEmit": false,
+    "outDir": ".test-dist",
+    "rootDir": "."
+  },
+  "include": [
+    "lib/ai/fixtures/development-logs.ts",
+    "lib/ai/policy.ts",
+    "lib/ai/rate-limit-core.ts",
+    "lib/ai/response.ts",
+    "lib/ai/redact.ts",
+    "lib/ai/schema.ts",
+    "lib/ai/types.ts",
+    "lib/types/ai.ts",
+    "tests/ai-policy.test.ts"
+  ]
+}

@@ -7,8 +7,8 @@ Stack Overflow의 질문·답변 구조를 기반으로, **AI가 흩어진 개�
 ## 기술 스택
 
 - **Frontend**: Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Lucide React
-- **상태/데이터**: 기본 **파일 기반 Mock 저장소** (Supabase 연결 전까지 동작)
-- **AI**: Mock 분석 서비스 (`lib/services/ai.service.ts`) → 실제 API 교체 가능
+- **상태/데이터**: Supabase 설정 시 실제 DB, 미설정 시 파일 기반 Mock 저장소
+- **AI**: Gemini 구조화 출력 + 서버 JSON 스키마 검증
 - **배포**: Vercel
 
 ## 시작하기
@@ -20,7 +20,7 @@ npm run dev          # http://localhost:3000
 
 ### 시연용 계정
 
-로그인 화면에서 아래 계정을 사용할 수 있습니다. (가입도 가능)
+Mock 모드에서는 아래 계정을 사용할 수 있습니다. Supabase 모드에서는 Supabase에 등록된 계정으로 로그인해야 합니다.
 
 | 이메일               | 비밀번호 |
 | -------------------- | -------- |
@@ -39,14 +39,17 @@ npm run dev          # http://localhost:3000
 ### AI 흐름
 
 ```text
-로그 입력 → AI 분석 → 해결 여부 확인 → 기록 가치 점수 계산 → 처리 기준 판단
-→ 게시글 초안 생성 → 사용자 수정 → 사용자 승인 → 게시
+로그 입력 → Gemini 분석 → JSON 스키마 검증 → 기록 가치 점수 계산
+→ 공유 권장 수준 안내 → 게시글 초안 생성 → 사용자 수정 → 게시 여부 결정
 ```
 
-- 미해결 로그는 **해결 사례로 게시되지 않습니다** (`analyze`가 `draft: null` 반환).
-- 점수(100점): 중요 표시 20 · 재사용성 25 · 복잡도 20 · 공통 문제 15 · 검증 10 · 차별성 10
-  - 70점 이상 → 초안 생성 · 50~69점 → 초안 제안 · 50점 미만 → 기록 생략 권장
-  - 최종 점수는 AI가 아닌 **서비스 계층의 고정 함수**가 계산합니다.
+- 점수(100점): 재사용성 30 · 문제 복잡도 25 · 팀 공통성 20 · 해결 검증 15 · 기록 완성도 10
+  - 70~100점 → 팀 공유 적극 추천
+  - 50~69점 → 내용을 보완한 뒤 공유 추천
+  - 0~49점 → 개인 기록으로 저장 권장
+- 점수와 관계없이 AI 초안은 항상 생성하며, 미해결 초안은 `open` 상태로 반환합니다.
+- 중요 표시는 작성자 배지용이며 AI 점수에 포함하지 않고 Gemini에도 전달하지 않습니다.
+- AI는 분석 JSON만 반환하며 게시글 저장과 최종 게시 여부 결정은 수행하지 않습니다.
 
 ## 폴더 구조
 
@@ -89,22 +92,30 @@ Supabase를, 없으면 파일 기반 Mock 저장소(`.data/mock-db.json`)를 자
 `lib/services/{session,auth,questions,answers,tags,profiles}.service.ts`,
 `lib/repositories/{questions,answers}.repository.ts`
 
-## Mock → 실제 AI API 교체 방법
+## Gemini AI 설정
 
-1. `lib/services/ai.service.ts`의 `generateKnowledgeDraft`가 Mock 로직입니다.
-2. 실제 모델(팀원 `feature/ai-similarity`) 완성 시 `analyzeDevelopmentLog`에서 API를 호출하고,
-   응답을 검증(타입 · 점수 범위 · 필수 필드 · 해결 여부) 후 동일한 타입으로 반환하면 됩니다.
-   UI는 그대로 동작합니다.
+`.env.local`에 팀에서 사용하는 Gemini Interactions API 주소와 개인 API 키를 설정합니다.
+
+```dotenv
+AI_API_URL=Gemini_Interactions_API_URL
+AI_API_KEY=Google_AI_Studio_API_KEY
+```
+
+- API 키는 서버 전용 환경변수이며 `NEXT_PUBLIC_` 접두사를 붙이지 않습니다.
+- `POST /api/ai/analyze`는 로그인 사용자만 호출할 수 있습니다.
+- 로그는 Gemini 전송 전에 민감정보를 마스킹하고, 반환 결과도 다시 마스킹합니다.
+- 기본 호출 제한은 사용자별 10분당 10회입니다.
 
 ## 검증 (QA)
 
 ```bash
 npm run lint        # 0 errors
+npm run test:ai     # AI 정책·스키마·마스킹·호출 제한 자동 테스트
 npm run build       # 성공
 ```
 
 검증된 플로우: 로그인 · 로그인 실패(401) · 질문 작성(201) · 목록 반영 · 상세 · 답변 작성 · 삭제 ·
-AI 미해결 게시 차단 · 익명 작성 차단(401) · 404 처리 · 반응형.
+AI 미해결 초안 `open` 처리 · 익명 작성 차단(401) · 404 처리 · 반응형.
 
 ## 라이선스
 

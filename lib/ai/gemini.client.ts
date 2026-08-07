@@ -79,6 +79,29 @@ function extractOutputText(
     .trim();
 }
 
+function redactResult(result: AiEngineResult): AiEngineResult {
+  return {
+    ...result,
+    scoreReasons: {
+      reusability: redactSensitiveData(result.scoreReasons.reusability),
+      complexity: redactSensitiveData(result.scoreReasons.complexity),
+      commonality: redactSensitiveData(result.scoreReasons.commonality),
+      verification: redactSensitiveData(result.scoreReasons.verification),
+      completeness: redactSensitiveData(result.scoreReasons.completeness),
+    },
+    title: redactSensitiveData(result.title),
+    summary: redactSensitiveData(result.summary),
+    problem: redactSensitiveData(result.problem),
+    environment: redactSensitiveData(result.environment),
+    errorMessage: redactSensitiveData(result.errorMessage),
+    cause: redactSensitiveData(result.cause),
+    attempts: redactSensitiveData(result.attempts),
+    solution: redactSensitiveData(result.solution),
+    warning: redactSensitiveData(result.warning),
+    tags: result.tags.map(redactSensitiveData),
+  };
+}
+
 export async function analyzeDevelopmentLogWithGemini(
   log: string,
 ): Promise<AiEngineResult> {
@@ -126,7 +149,7 @@ export async function analyzeDevelopmentLogWithGemini(
   } catch (error) {
     if (
       error instanceof Error &&
-      error.name === "TimeoutError"
+      (error.name === "TimeoutError" || error.name === "AbortError")
     ) {
       throw new GeminiApiError(
         "Gemini API 요청 시간이 초과되었습니다.",
@@ -213,5 +236,5 @@ export async function analyzeDevelopmentLogWithGemini(
     );
   }
 
-  return parsedResult;
+  return redactResult(parsedResult);
 }

@@ -2,31 +2,30 @@
  * Gemini 분석 엔진이 반환하는 항목별 평가 이유입니다.
  */
 export interface AiScoreReasons {
-  reuse: string;
+  reusability: string;
   complexity: string;
-  commonIssue: string;
+  commonality: string;
   verification: string;
-  novelty: string;
+  completeness: string;
 }
 
 /**
  * Gemini가 반환하는 순수 분석 결과입니다.
  *
  * 다음 값은 의도적으로 포함하지 않습니다.
- * - 사용자 중요 표시 점수
  * - 최종 합계 점수
- * - create / suggest / skip
+ * - 공유 권장 여부
  * - 게시글 ID
  * - DB 저장 결과
  */
 export interface AiEngineResult {
   resolved: boolean;
 
-  reuseScore: number;
+  reusabilityScore: number;
   complexityScore: number;
-  commonIssueScore: number;
+  commonalityScore: number;
   verificationScore: number;
-  noveltyScore: number;
+  completenessScore: number;
 
   scoreReasons: AiScoreReasons;
 
