@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" fill="none">
+  <g>
+    <rect x="30" y="8" width="60" height="60" rx="13" fill="#bfdbfe"/>
+    <rect x="21" y="17" width="60" height="60" rx="13" fill="#60a5fa"/>
+    <rect x="12" y="26" width="60" height="60" rx="13" fill="#2563eb"/>
+    <path d="M34 43 L23 56 L34 69" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M42.5 41.5 L34 71" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M42.5 43 L53.5 56 L42.5 69" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="106" y="63" font-family="'Segoe UI', 'Pretendard', Arial, sans-serif" font-size="40" font-weight="700" fill="#0f172a">Dev<tspan fill="#2563eb">Archive</tspan></text>
+</svg>

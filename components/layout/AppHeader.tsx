@@ -11,9 +11,39 @@ import GlobalSearch, { type SearchProject } from "@/components/layout/GlobalSear
 export function LogoMark({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="focus-ring flex items-center gap-2 rounded-md">
-      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent font-mono text-[13px] font-bold text-white shadow-sm">
-        {"</>"}
-      </span>
+      <svg
+        viewBox="0 0 128 128"
+        className="h-7 w-7 shrink-0 drop-shadow-sm"
+        aria-hidden="true"
+      >
+        <rect x="34" y="10" width="84" height="84" rx="18" className="fill-accent-soft" />
+        <rect x="22" y="22" width="84" height="84" rx="18" fill="#60a5fa" />
+        <rect x="10" y="34" width="84" height="84" rx="18" className="fill-accent" />
+        <path
+          d="M46 60 L30 76 L46 92"
+          stroke="#fff"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <path
+          d="M58 58 L46 94"
+          stroke="#fff"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <path
+          d="M58 60 L74 76 L58 92"
+          stroke="#fff"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      </svg>
       <span
         className={`text-[15px] font-semibold tracking-tight ${light ? "text-white" : "text-foreground"}`}
       >
